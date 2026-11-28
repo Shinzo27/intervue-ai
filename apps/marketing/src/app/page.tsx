@@ -1,25 +1,38 @@
-import { Hero } from "@/components/hero";
-import { Navbar } from "@/components/navbar";
-import { ProductPreview } from "@/components/product-preview";
-import { HowItWorks } from "@/components/how-it-works";
-import { Differentiator } from "@/components/differentiator";
-import { Pricing } from "@/components/pricing";
-import { Footer } from "@/components/footer";
-import { Demo } from "@/components/demo";
+import { Cta } from "@/components/site/cta";
+import { Faq } from "@/components/site/faq";
+import { Footer } from "@/components/site/footer";
+import { Hero } from "@/components/site/hero";
+import { HowItWorks } from "@/components/site/how-it-works";
+import { HumanInTheLoop } from "@/components/site/human-in-the-loop";
+import { Navbar } from "@/components/site/navbar";
+import { Pricing } from "@/components/site/pricing";
+import { ProductTour } from "@/components/site/product-tour";
+import { Proof } from "@/components/site/proof";
+import { MotionProvider } from "@/components/site/reveal";
+import { Security } from "@/components/site/security";
 
 export default function Home() {
   return (
-    <>
+    <MotionProvider>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md"
+      >
+        Skip to content
+      </a>
       <Navbar />
-      <main className="min-h-screen bg-(--background)">
+      <main id="main">
         <Hero />
-        <ProductPreview />
+        <Proof />
         <HowItWorks />
-        <Differentiator />
+        <HumanInTheLoop />
+        <ProductTour />
+        <Security />
         <Pricing />
-        <Demo />
+        <Faq />
+        <Cta />
       </main>
       <Footer />
-    </>
+    </MotionProvider>
   );
 }
