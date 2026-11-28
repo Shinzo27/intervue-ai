@@ -164,6 +164,8 @@ There are 20 screens in total: 14 in the HR dashboard (4 of them new), 4 candida
 
 ## 4-day plan
 
+**Status (2026-11-28):** all four days are delivered. Items still open are unticked below with a note: bulk actions, a manual keyboard and screen-reader pass, performance measurement beyond the marketing page, and a "before" screenshot set. Backend issues found along the way are in [bug-list.md](bug-list.md).
+
 The work runs foundations first, then the recruiter flow, then review and the candidate interview, then marketing and polish. By the end of day 3 the whole README demo must run on the new UI, which leaves day 4 as buffer and polish rather than new risk.
 
 | Day | Focus | Main work | End-of-day gate |
@@ -177,42 +179,42 @@ Day 3's gate is the one that matters: if it slips, Team and Settings move to a f
 
 ### Day 1 — Foundations
 
-- [ ] Create the `tokens.css` theme (light + dark), Tailwind 4 `@theme` mapping and ThemeProvider with a no-flash script.
-- [ ] Load Plus Jakarta Sans and Fira Code through `next/font` in all three apps; add Lucide.
-- [ ] Build foundations, actions, forms, feedback and overlay components (about 30) with all states, on Radix.
-- [ ] Build AppShell, Sidebar, Topbar, Breadcrumbs, OrgSwitcher and CommandPalette.
-- [ ] Add the `/_ui` demo route and check every component in both themes with the keyboard.
-- [ ] Remove the old `.panel` / `.chip` CSS and the per-app colour variables.
+- [x] Create the `tokens.css` theme (light + dark), Tailwind 4 `@theme` mapping and ThemeProvider with a no-flash script.
+- [x] Load Plus Jakarta Sans and Fira Code through `next/font` in all three apps; add Lucide.
+- [x] Build foundations, actions, forms, feedback and overlay components (about 30) with all states, on Radix.
+- [x] Build AppShell, Sidebar, Topbar, Breadcrumbs, OrgSwitcher and CommandPalette.
+- [x] Add the `/_ui` demo route and check every component in both themes with the keyboard. _Done as `/ui-kit`: Next.js never routes folders that start with `_`._
+- [x] Remove the old `.panel` / `.chip` CSS and the per-app colour variables.
 
 **End-of-day check:** the empty shell renders in both themes at all 4 breakpoints, with no hex values in app code.
 
 ### Day 2 — Recruiter core
 
-- [ ] Sign in, sign up and the 3-step onboarding (create organization, invite teammates, first-pipeline CTA).
-- [ ] Dashboard: KPI cards, "Needs your attention" list, AI activity feed.
-- [ ] Table, Tabs, Pagination, StatusPill and EmptyState components, driven by the Jobs screens.
-- [ ] Jobs list and job detail, with the Publish confirm dialog and the Invite drawer that returns a copyable link.
-- [ ] Pipelines list and the three-pane builder (stages, question and rubric editor, live preview, publish diff).
+- [x] Sign in, sign up and the 3-step onboarding (create organization, invite teammates, first-pipeline CTA).
+- [x] Dashboard: KPI cards, "Needs your attention" list, AI activity feed.
+- [x] Table, Tabs, Pagination, StatusPill and EmptyState components, driven by the Jobs screens.
+- [x] Jobs list and job detail, with the Publish confirm dialog and the Invite drawer that returns a copyable link.
+- [x] Pipelines list and the three-pane builder (stages, question and rubric editor, live preview, publish diff).
 
 **End-of-day check:** demo steps 1–3 (sign up, build and publish a pipeline, publish a job and invite) work on the new UI; `run_collection.py` still passes 56/56.
 
 ### Day 3 — Review and candidate experience
 
-- [ ] Data-display and AI components: ScoreBar, ScoreRing, ModelComparison, DisagreementBadge, AIMarker, Timeline.
-- [ ] Applications table with filters and bulk actions.
-- [ ] Application review: transcript, sticky score panel, model comparison, decision card and override form.
-- [ ] Audit timeline with actor-type filters and expandable AI metadata.
-- [ ] Candidate portal: welcome, interview chat (streaming, IME-safe composer, resume on refresh), complete, and link-problem states.
+- [x] Data-display and AI components: ScoreBar, ScoreRing, ModelComparison, DisagreementBadge, AIMarker, Timeline.
+- [ ] Applications table with filters and bulk actions. _Filters, search and pagination done; bulk actions not built (no bulk API)._
+- [x] Application review: transcript, sticky score panel, model comparison, decision card and override form.
+- [x] Audit timeline with actor-type filters and expandable AI metadata.
+- [x] Candidate portal: welcome, interview chat (streaming, IME-safe composer, resume on refresh), complete, and link-problem states.
 
 **End-of-day check:** the full 5-minute README demo runs end to end on the new UI, on desktop and on a 375 px phone for the candidate.
 
 ### Day 4 — Marketing and polish
 
-- [ ] Marketing home: navbar, hero with frosted product frame, how it works, differentiator, product tour, security, pricing, FAQ, CTA, footer.
-- [ ] Team and Settings screens; 403, 404 and offline pages.
-- [ ] Accessibility sweep: keyboard pass on every screen, screen-reader labels, contrast spot checks in both themes.
-- [ ] Performance pass: Lighthouse on every page, fix CLS and image sizes, check bundle size.
-- [ ] Update `docs/frontend.md` (empty today) with the design system and component usage; record before/after screenshots.
+- [x] Marketing home: navbar, hero with frosted product frame, how it works, differentiator, product tour, security, pricing, FAQ, CTA, footer.
+- [x] Team and Settings screens; 403, 404 and offline pages.
+- [ ] Accessibility sweep: keyboard pass on every screen, screen-reader labels, contrast spot checks in both themes. _Automated: Lighthouse accessibility 100 on every audited page. Manual keyboard and screen-reader pass still to do._
+- [ ] Performance pass: Lighthouse on every page, fix CLS and image sizes, check bundle size. _Marketing measured on a production build (LCP 462 ms, CLS 0) and bundle sizes checked; dashboard and portal pages not yet measured for performance._
+- [ ] Update `docs/frontend.md` (empty today) with the design system and component usage; record before/after screenshots. _`docs/frontend.md` written; "after" screenshots in `apps/marketing/public/product/`; no "before" set recorded._
 
 **End-of-day check:** every screen passes the quality checklist below, and the Docker stack builds and runs cleanly.
 
