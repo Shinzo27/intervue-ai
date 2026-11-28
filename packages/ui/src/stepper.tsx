@@ -25,7 +25,7 @@ export function Stepper({ steps, current, className }: StepperProps) {
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full border text-xs font-semibold transition-colors",
                 done && "border-primary bg-primary text-on-primary",
-                active && "border-primary bg-primary-subtle text-primary",
+                active && "border-primary bg-primary-subtle text-primary-fg",
                 !done && !active && "border-border-strong text-muted-fg",
               )}
             >

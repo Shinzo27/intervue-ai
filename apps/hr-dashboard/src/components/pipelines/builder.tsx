@@ -337,7 +337,7 @@ function StageRail({
                   aria-current={active ? "true" : undefined}
                   className={cn(
                     "flex w-full items-center gap-2.5 rounded-md px-2 py-2 pr-16 text-left text-sm transition-colors",
-                    active ? "bg-primary-subtle text-primary" : "text-fg hover:bg-surface-hover",
+                    active ? "bg-primary-subtle text-primary-fg" : "text-fg hover:bg-surface-hover",
                   )}
                 >
                   <span

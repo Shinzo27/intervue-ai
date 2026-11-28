@@ -116,7 +116,7 @@ export function CommandPaletteTrigger({ className }: { className?: string }) {
       type="button"
       onClick={openCommandPalette}
       className={cn(
-        "flex h-9 w-full max-w-xs items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-sm text-subtle-fg transition-colors hover:border-border-strong hover:text-muted-fg",
+        "flex h-9 w-full max-w-xs items-center gap-2 rounded-md border border-border bg-surface-2 px-3 text-sm text-muted-fg transition-colors hover:border-border-strong hover:text-muted-fg",
         className,
       )}
     >

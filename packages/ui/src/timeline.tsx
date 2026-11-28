@@ -12,10 +12,10 @@ export interface TimelineItem {
 }
 
 const tones = {
-  ai: "bg-ai-subtle text-ai",
-  primary: "bg-primary-subtle text-primary",
+  ai: "bg-ai-subtle text-ai-fg",
+  primary: "bg-primary-subtle text-primary-fg",
   neutral: "bg-surface-2 text-muted-fg",
-  warning: "bg-warning-subtle text-warning",
+  warning: "bg-warning-subtle text-warning-fg",
 };
 
 /** Vertical event list with a connecting rail. */

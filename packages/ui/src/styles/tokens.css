@@ -25,7 +25,7 @@
   --surface-hover: #f1f5f9;
   --fg: #0f172a;
   --muted-fg: #475569;
-  --subtle-fg: #64748b;
+  --subtle-fg: #5e6e83;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --border-input: #64748b;
@@ -34,6 +34,12 @@
   --primary-hover: #1d4ed8;
   --on-primary: #ffffff;
   --primary-subtle: color-mix(in srgb, #2563eb 10%, transparent);
+  /* Text on a *-subtle tint: darker shades so it stays >= 4.5:1 on any surface. */
+  --primary-fg: #1d4ed8;
+  --ai-fg: #6d28d9;
+  --success-fg: #166534;
+  --warning-fg: #92400e;
+  --danger-fg: #b91c1c;
 
   --ai: #7c3aed;
   --ai-subtle: color-mix(in srgb, #7c3aed 10%, transparent);
@@ -74,6 +80,11 @@
   --primary-hover: #93c5fd;
   --on-primary: #0b1120;
   --primary-subtle: color-mix(in srgb, #60a5fa 14%, transparent);
+  --primary-fg: #60a5fa;
+  --ai-fg: #a78bfa;
+  --success-fg: #4ade80;
+  --warning-fg: #fbbf24;
+  --danger-fg: #f87171;
 
   --ai: #a78bfa;
   --ai-subtle: color-mix(in srgb, #a78bfa 14%, transparent);
@@ -110,6 +121,11 @@
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
   --color-primary-subtle: var(--primary-subtle);
+  --color-primary-fg: var(--primary-fg);
+  --color-ai-fg: var(--ai-fg);
+  --color-success-fg: var(--success-fg);
+  --color-warning-fg: var(--warning-fg);
+  --color-danger-fg: var(--danger-fg);
   --color-ai: var(--ai);
   --color-ai-subtle: var(--ai-subtle);
   --color-success: var(--success);

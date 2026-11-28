@@ -16,10 +16,10 @@ interface StatCardProps {
 
 const tones = {
   neutral: "bg-surface-2 text-muted-fg",
-  primary: "bg-primary-subtle text-primary",
-  ai: "bg-ai-subtle text-ai",
-  success: "bg-success-subtle text-success",
-  warning: "bg-warning-subtle text-warning",
+  primary: "bg-primary-subtle text-primary-fg",
+  ai: "bg-ai-subtle text-ai-fg",
+  success: "bg-success-subtle text-success-fg",
+  warning: "bg-warning-subtle text-warning-fg",
 };
 
 /** KPI tile: label, large tabular number, optional hint. */

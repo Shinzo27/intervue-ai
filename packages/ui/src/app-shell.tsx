@@ -163,7 +163,7 @@ function SidebarNav({
                   "group relative flex h-9 items-center gap-3 rounded-md text-sm font-medium transition-colors duration-150",
                   compact ? "justify-center" : "px-3",
                   active
-                    ? "bg-primary-subtle text-primary"
+                    ? "bg-primary-subtle text-primary-fg"
                     : "text-muted-fg hover:bg-surface-hover hover:text-fg",
                 )}
               >

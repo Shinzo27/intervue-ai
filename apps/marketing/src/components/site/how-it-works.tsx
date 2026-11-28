@@ -34,7 +34,7 @@ export function HowItWorks() {
             <Reveal delay={index * 0.08} className="h-full">
               <div className="relative h-full rounded-2xl border border-border bg-surface p-6 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="grid size-11 place-items-center rounded-xl bg-primary-subtle text-primary">
+                  <span className="grid size-11 place-items-center rounded-xl bg-primary-subtle text-primary-fg">
                     <step.icon className="size-5" aria-hidden />
                   </span>
                   <span className="tabular font-mono text-sm text-subtle-fg">0{index + 1}</span>

@@ -12,7 +12,7 @@ import { PageHeader } from "@repo/ui/page-header";
 import { paginate, Pagination } from "@repo/ui/pagination";
 import { Select } from "@repo/ui/select";
 import { StatusPill } from "@repo/ui/status-pill";
-import { Tabs, TabsList, TabsTrigger } from "@repo/ui/tabs";
+import { FilterTabs } from "@repo/ui/tabs";
 import { CopyIconButton } from "@/components/copy-button";
 import { apiFetch } from "@/lib/api";
 import { formatDate, fullName } from "@/lib/format";
@@ -120,24 +120,19 @@ export default function ApplicationsPage() {
       {error && <Alert variant="danger" title="Couldn't load applications" className="mb-4">{error}</Alert>}
 
       <div className="mb-4 space-y-3">
-        <Tabs
+        <FilterTabs
+          label="Filter applications by status"
           value={filter}
           onValueChange={(value) => {
             setFilter(value);
             setPage(1);
           }}
-        >
-          <TabsList>
-            {FILTERS.map((f) => (
-              <TabsTrigger key={f.value} value={f.value}>
-                {f.label}
-                <span className="tabular rounded-sm bg-surface-2 px-1.5 text-xs text-muted-fg">
-                  {applications.filter((a) => inFilter(a, f.value)).length}
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+          options={FILTERS.map((f) => ({
+            value: f.value,
+            label: f.label,
+            count: applications.filter((a) => inFilter(a, f.value)).length,
+          }))}
+        />
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle-fg" aria-hidden />

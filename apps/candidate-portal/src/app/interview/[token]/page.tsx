@@ -419,7 +419,7 @@ function StartForm({ busy, error, onStart }: { busy: boolean; error: string | nu
 function InfoTile({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <li className="flex gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary [&_svg]:size-[18px]" aria-hidden>
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-fg [&_svg]:size-[18px]" aria-hidden>
         {icon}
       </span>
       <div>
@@ -433,7 +433,7 @@ function InfoTile({ icon, title, children }: { icon: ReactNode; title: string; c
 function CompleteCard({ name }: { name: string }) {
   return (
     <section className="mt-8 rounded-2xl border border-border bg-surface p-6 text-center shadow-sm sm:p-8">
-      <span className="mx-auto grid size-14 place-items-center rounded-full bg-success-subtle text-success">
+      <span className="mx-auto grid size-14 place-items-center rounded-full bg-success-subtle text-success-fg">
         <CheckCircle2 className="size-7" aria-hidden />
       </span>
       <h1 className="mt-4 text-2xl font-bold tracking-tight">Interview complete</h1>

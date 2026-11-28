@@ -10,7 +10,7 @@ import { EmptyState } from "@repo/ui/empty-state";
 import { Input } from "@repo/ui/input";
 import { PageHeader } from "@repo/ui/page-header";
 import { StatusPill } from "@repo/ui/status-pill";
-import { Tabs, TabsList, TabsTrigger } from "@repo/ui/tabs";
+import { FilterTabs } from "@repo/ui/tabs";
 import { CreateJobDialog } from "@/components/jobs/create-job-dialog";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -114,18 +114,17 @@ export default function JobsPage() {
       {error && <Alert variant="danger" title="Couldn't load jobs" className="mb-4">{error}</Alert>}
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <Tabs value={filter} onValueChange={setFilter}>
-          <TabsList className="shadow-none">
-            {FILTERS.map((f) => (
-              <TabsTrigger key={f.value} value={f.value}>
-                {f.label}
-                <span className="tabular rounded-sm bg-surface-2 px-1.5 text-xs text-muted-fg">
-                  {f.value === "ALL" ? jobs.length : jobs.filter((j) => j.status === f.value).length}
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <FilterTabs
+          label="Filter jobs by status"
+          bare
+          value={filter}
+          onValueChange={setFilter}
+          options={FILTERS.map((f) => ({
+            value: f.value,
+            label: f.label,
+            count: f.value === "ALL" ? jobs.length : jobs.filter((j) => j.status === f.value).length,
+          }))}
+        />
         <div className="relative sm:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle-fg" aria-hidden />
           <Input

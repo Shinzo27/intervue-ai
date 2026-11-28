@@ -22,11 +22,9 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Account menu for ${name}`}
-        className="rounded-full transition-shadow hover:ring-2 hover:ring-border-strong"
-      >
+      <DropdownMenuTrigger className="rounded-full transition-shadow hover:ring-2 hover:ring-border-strong">
         <Avatar name={name} src={user.image} />
+        <span className="sr-only">Account menu for {name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-60">
         <DropdownMenuLabel className="flex flex-col gap-0.5 text-fg">

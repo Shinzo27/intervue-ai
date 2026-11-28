@@ -192,7 +192,7 @@ export default function DashboardPage() {
                 <ol className="space-y-4">
                   {data.aiEvents.map((event) => (
                     <li key={event.id} className="flex gap-3">
-                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai">
+                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai-fg">
                         <Sparkles className="size-3" aria-hidden />
                       </span>
                       <div className="min-w-0">

@@ -6,10 +6,10 @@ import { cn } from "./lib/cn";
 const alertVariants = cva("flex gap-3 rounded-lg border p-4 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0", {
   variants: {
     variant: {
-      info: "border-primary/25 bg-primary-subtle text-fg [&>svg]:text-primary",
-      success: "border-success/25 bg-success-subtle text-fg [&>svg]:text-success",
-      warning: "border-warning/30 bg-warning-subtle text-fg [&>svg]:text-warning",
-      danger: "border-danger/25 bg-danger-subtle text-fg [&>svg]:text-danger",
+      info: "border-primary/25 bg-primary-subtle text-fg [&>svg]:text-primary-fg",
+      success: "border-success/25 bg-success-subtle text-fg [&>svg]:text-success-fg",
+      warning: "border-warning/30 bg-warning-subtle text-fg [&>svg]:text-warning-fg",
+      danger: "border-danger/25 bg-danger-subtle text-fg [&>svg]:text-danger-fg",
     },
   },
   defaultVariants: { variant: "info" },

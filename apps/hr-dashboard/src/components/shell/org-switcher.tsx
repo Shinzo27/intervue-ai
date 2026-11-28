@@ -54,7 +54,7 @@ export function OrgSwitcher() {
         className="flex h-9 min-w-0 max-w-56 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-sm font-medium text-fg shadow-sm transition-colors hover:bg-surface-hover"
         aria-label={active ? `Organization: ${active.name}. Switch organization` : "Choose organization"}
       >
-        <span className="grid size-5 shrink-0 place-items-center rounded-sm bg-primary-subtle text-primary">
+        <span className="grid size-5 shrink-0 place-items-center rounded-sm bg-primary-subtle text-primary-fg">
           {busy ? <Spinner className="size-3" /> : <Building2 className="size-3.5" aria-hidden />}
         </span>
         <span className="truncate">{active?.name ?? "Choose organization"}</span>

@@ -10,7 +10,7 @@ import { EmptyState } from "@repo/ui/empty-state";
 import { Input } from "@repo/ui/input";
 import { PageHeader } from "@repo/ui/page-header";
 import { Skeleton } from "@repo/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@repo/ui/tabs";
+import { FilterTabs } from "@repo/ui/tabs";
 import { Timeline, type TimelineItem } from "@repo/ui/timeline";
 import { apiFetch } from "@/lib/api";
 import { humanizeAction, type AuditEvent } from "@/lib/audit";
@@ -72,21 +72,16 @@ export default function AuditPage() {
       />
 
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <Tabs
+        <FilterTabs
+          label="Filter events by actor"
+          bare
           value={actor}
           onValueChange={(value) => {
             setActor(value as ActorFilter);
             setLimit(PAGE);
           }}
-        >
-          <TabsList className="shadow-none">
-            {ACTORS.map(({ value, label, icon: Icon }) => (
-              <TabsTrigger key={value} value={value}>
-                <Icon /> {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+          options={ACTORS.map(({ value, label, icon: Icon }) => ({ value, label, icon: <Icon /> }))}
+        />
         <div className="relative md:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle-fg" aria-hidden />
           <Input

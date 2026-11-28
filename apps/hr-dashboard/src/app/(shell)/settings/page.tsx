@@ -82,7 +82,7 @@ export default function SettingsPage() {
                     onClick={() => setPreference(theme.value)}
                     className={cn(
                       "flex items-center gap-3 rounded-lg border p-4 text-left text-sm font-medium transition-colors",
-                      active ? "border-primary bg-primary-subtle text-primary" : "border-border text-fg hover:bg-surface-hover",
+                      active ? "border-primary bg-primary-subtle text-primary-fg" : "border-border text-fg hover:bg-surface-hover",
                     )}
                   >
                     <theme.icon className="size-5" aria-hidden /> {theme.label}

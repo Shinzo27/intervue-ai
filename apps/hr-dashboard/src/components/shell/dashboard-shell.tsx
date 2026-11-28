@@ -18,7 +18,7 @@ import { UserMenu } from "./user-menu";
 
 function Brand({ compact }: { compact: boolean }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2.5 rounded-md" aria-label="Intervue AI home">
+    <Link href="/dashboard" className="flex items-center gap-2.5 rounded-md" aria-label={compact ? "Intervue AI dashboard" : undefined}>
       <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-on-primary shadow-sm">
         <Sparkles className="size-4" aria-hidden />
       </span>

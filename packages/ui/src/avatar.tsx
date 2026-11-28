@@ -22,13 +22,14 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   return (
     <AvatarPrimitive.Root
       className={cn(
-        "relative inline-flex shrink-0 overflow-hidden rounded-full bg-primary-subtle font-semibold text-primary",
+        "relative inline-flex shrink-0 overflow-hidden rounded-full bg-primary-subtle font-semibold text-primary-fg",
         sizes[size],
         className,
       )}
     >
-      {src && <AvatarPrimitive.Image src={src} alt={name} className="size-full object-cover" />}
-      <AvatarPrimitive.Fallback className="grid size-full place-items-center" aria-label={name}>
+      {src && <AvatarPrimitive.Image src={src} alt="" className="size-full object-cover" />}
+      {/* Decorative: the name is always shown or announced by the surrounding control. */}
+      <AvatarPrimitive.Fallback className="grid size-full place-items-center" aria-hidden>
         {initials(name)}
       </AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>

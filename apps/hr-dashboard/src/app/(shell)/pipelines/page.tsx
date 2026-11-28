@@ -78,7 +78,7 @@ export default function PipelinesPage() {
             <li key={pipeline.id}>
               <Card className="group relative flex h-full flex-col p-5 transition-[border-color,box-shadow] duration-150 hover:border-border-strong hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-fg">
                     <Workflow className="size-5" aria-hidden />
                   </span>
                   {latest ? (

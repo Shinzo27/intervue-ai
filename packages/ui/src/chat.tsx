@@ -18,7 +18,7 @@ export function ChatBubble({ role, children, author, streaming = false, classNam
   return (
     <div className={cn("flex gap-2.5", ai ? "justify-start" : "justify-end", className)}>
       {ai && (
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai" aria-hidden>
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai-fg" aria-hidden>
           <Sparkles className="size-4" />
         </span>
       )}
@@ -40,7 +40,7 @@ export function ChatBubble({ role, children, author, streaming = false, classNam
 export function TypingIndicator({ label = "The interviewer is typing" }: { label?: string }) {
   return (
     <div className="flex gap-2.5" role="status" aria-label={label}>
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai" aria-hidden>
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai-fg" aria-hidden>
         <Sparkles className="size-4" />
       </span>
       <div className="flex items-center gap-1 rounded-2xl rounded-tl-md border border-border bg-surface px-4 py-3.5 shadow-sm">

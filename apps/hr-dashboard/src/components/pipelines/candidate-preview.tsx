@@ -19,7 +19,7 @@ export function CandidatePreview({ stage, stageNumber, stageCount }: { stage: St
           questions.map((question) => (
             <div key={question.id} className="space-y-2">
               <div className="flex gap-2">
-                <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai">
+                <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-ai-subtle text-ai-fg">
                   <Sparkles className="size-3" aria-hidden />
                 </span>
                 <p className="rounded-xl rounded-tl-sm border border-border bg-surface px-3 py-2 text-sm leading-6 text-fg">

@@ -261,7 +261,7 @@ function DoneStep() {
 function StepIntro({ icon: Icon, title, text }: { icon: typeof Users; title: string; text: string }) {
   return (
     <div className="flex gap-4">
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary-fg">
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="space-y-1">
