@@ -3,7 +3,6 @@ import { ArrowRight, Check } from "lucide-react";
 import { Badge } from "@repo/ui/badge";
 import { Button } from "@repo/ui/button";
 import { SIGN_UP_URL } from "@/lib/links";
-import { Reveal } from "./reveal";
 
 const POINTS = ["No candidate accounts", "Two-model scoring", "Every AI action audited"];
 
@@ -15,7 +14,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[640px] max-w-5xl bg-[radial-gradient(ellipse_at_center,var(--primary-subtle),transparent_65%)] opacity-90"
       />
       <div className="mx-auto max-w-6xl text-center">
-        <Reveal>
+        <div>
           <Badge variant="ai" className="mx-auto px-3 py-1 text-[13px]">
             AI interviewer · human decision
           </Badge>
@@ -44,9 +43,10 @@ export function Hero() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        </div>
 
-        <Reveal delay={0.15} className="relative mt-16">
+        {/* Above the fold: rendered immediately, never hidden behind a JS-driven reveal (LCP). */}
+        <div className="relative mt-16">
           <div className="rounded-2xl border border-white/40 bg-white/40 p-2 shadow-lg ring-1 ring-border/60 backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:p-3">
             <div className="overflow-hidden rounded-xl border border-border bg-surface">
               <Image
@@ -60,7 +60,7 @@ export function Hero() {
               />
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
