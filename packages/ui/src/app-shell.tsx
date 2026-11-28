@@ -137,6 +137,11 @@ function SidebarNav({
   compact: boolean;
 }) {
   const Link = useLinkComponent();
+  // Only the most specific match is active (/settings/team shouldn't also light up /settings).
+  const activeHref = nav
+    .flatMap((section) => section.items.map((item) => item.href))
+    .filter((href) => currentPath === href || currentPath.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
   return (
     <nav aria-label="Main" className="flex flex-1 flex-col gap-5 overflow-y-auto p-2 pt-4">
       {nav.map((section, index) => (
@@ -147,7 +152,7 @@ function SidebarNav({
             </p>
           )}
           {section.items.map((item) => {
-            const active = currentPath === item.href || currentPath.startsWith(`${item.href}/`);
+            const active = item.href === activeHref;
             const Icon = item.icon;
             const link = (
               <Link
