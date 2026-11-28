@@ -12,6 +12,7 @@ import { ThemeToggle } from "@repo/ui/theme-toggle";
 import { useTheme } from "@repo/ui/theme";
 import { authClient } from "@/lib/auth-client";
 import { NAV, crumbsFor } from "./nav";
+import { OfflineBanner } from "./offline-banner";
 import { OrgSwitcher } from "./org-switcher";
 import { UserMenu } from "./user-menu";
 
@@ -85,6 +86,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </>
         }
       >
+        <OfflineBanner />
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
       </AppShell>
       <CommandPalette groups={commands} />

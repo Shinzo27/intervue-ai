@@ -1,4 +1,4 @@
-import { ClipboardList, LayoutDashboard, BriefcaseBusiness, ScrollText, Workflow } from "lucide-react";
+import { ClipboardList, LayoutDashboard, BriefcaseBusiness, ScrollText, Settings, Users, Workflow } from "lucide-react";
 import type { NavSection } from "@repo/ui/app-shell";
 
 export const NAV: NavSection[] = [
@@ -16,6 +16,13 @@ export const NAV: NavSection[] = [
   {
     label: "Governance",
     items: [{ href: "/audit", label: "Audit trail", icon: ScrollText }],
+  },
+  {
+    label: "Workspace",
+    items: [
+      { href: "/settings/team", label: "Team", icon: Users },
+      { href: "/settings", label: "Settings", icon: Settings },
+    ],
   },
 ];
 

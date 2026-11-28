@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import { ApiError } from "./api";
 import { errorMessage } from "./format";
 
 interface ResourceState<T> {
   data: T | undefined;
   error: string | null;
+  /** HTTP status of the last failure, when the server answered (e.g. 403). */
+  status: number | null;
   loading: boolean;
 }
 
@@ -19,6 +22,7 @@ export function useResource<T>(key: string | null, fetcher: () => Promise<T>) {
   const [state, setState] = useState<ResourceState<T>>({
     data: undefined,
     error: null,
+    status: null,
     loading: key !== null,
   });
 
@@ -28,9 +32,9 @@ export function useResource<T>(key: string | null, fetcher: () => Promise<T>) {
     if (key === null) return;
     let cancelled = false;
     fetchLatest().then(
-      (data) => !cancelled && setState({ data, error: null, loading: false }),
+      (data) => !cancelled && setState({ data, error: null, status: null, loading: false }),
       (error: unknown) =>
-        !cancelled && setState((s) => ({ ...s, error: errorMessage(error), loading: false })),
+        !cancelled && setState((s) => ({ ...s, ...failure(error), loading: false })),
     );
     return () => {
       cancelled = true;
@@ -40,11 +44,15 @@ export function useResource<T>(key: string | null, fetcher: () => Promise<T>) {
   const refresh = useCallback(async () => {
     try {
       const data = await fetcher();
-      setState({ data, error: null, loading: false });
+      setState({ data, error: null, status: null, loading: false });
     } catch (error) {
-      setState((s) => ({ ...s, error: errorMessage(error), loading: false }));
+      setState((s) => ({ ...s, ...failure(error), loading: false }));
     }
   }, [fetcher]);
 
   return { ...state, refresh };
+}
+
+function failure(error: unknown) {
+  return { error: errorMessage(error), status: error instanceof ApiError ? error.status : null };
 }

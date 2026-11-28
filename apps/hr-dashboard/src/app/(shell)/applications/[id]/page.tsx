@@ -20,6 +20,7 @@ import { Skeleton } from "@repo/ui/skeleton";
 import { StatusPill } from "@repo/ui/status-pill";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/tabs";
 import { toast } from "@repo/ui/toast";
+import { Forbidden } from "@/components/forbidden";
 import { apiFetch, ApiError } from "@/lib/api";
 import { errorMessage, formatDateTime, fullName } from "@/lib/format";
 import { useResource } from "@/lib/use-resource";
@@ -112,11 +113,12 @@ function disagrees(runs: ModelRun[], max: number): boolean {
 
 export default function ApplicationReviewPage() {
   const id = useParams<{ id: string }>()?.id ?? null;
-  const { data: review, error, loading, refresh } = useResource(id, () =>
+  const { data: review, error, status, loading, refresh } = useResource(id, () =>
     apiFetch<Review>(`/applications/${id}/review`),
   );
 
   if (loading) return <ReviewSkeleton />;
+  if (status === 403) return <Forbidden capability="interview:evaluate" what="interview scores" />;
   if (!review) {
     return (
       <EmptyState
