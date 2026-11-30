@@ -119,6 +119,6 @@ directly from `services/backend`:
 | Browse data | `pnpm exec prisma studio` |
 
 In Docker the backend image runs `prisma migrate deploy` before starting
-(`services/backend/Dockerfile`). The Prisma client is not generated on install; run
-`prisma generate` after `pnpm install` or after changing the schema (see bug #2 in
-[bug-list.md](bug-list.md)).
+(`services/backend/Dockerfile`). The Prisma client is not generated on install;
+`pnpm --filter backend lint` and `test` generate it first, and `pnpm --filter backend generate`
+does it on its own (run it after changing the schema).
