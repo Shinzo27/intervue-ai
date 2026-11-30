@@ -24,7 +24,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<
   ): Observable<ApiResponse<T>> {
     // Handlers marked @ApiResponseFormat() receive the raw payload (used by
     // the service-to-service internal API).
-    const passthrough = Reflect.getMetadata(
+    const passthrough: unknown = Reflect.getMetadata(
       API_RESPONSE_FORMAT_KEY,
       context.getHandler(),
     );

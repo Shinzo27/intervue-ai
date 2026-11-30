@@ -90,7 +90,8 @@
     },
     "moduleNameMapper": {
       "^@thallesp/nestjs-better-auth$": "<rootDir>/__mocks__/@thallesp/nestjs-better-auth.ts",
-      "^uuid$": "<rootDir>/__mocks__/uuid.ts"
+      "^uuid$": "<rootDir>/__mocks__/uuid.ts",
+      "^src/(.*)$": "<rootDir>/$1"
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"

@@ -22,12 +22,13 @@ export interface NotificationTransport {
 export class DevNotificationTransport implements NotificationTransport {
   readonly name = 'dev';
 
-  async send(message: NotificationMessage): Promise<void> {
+  send(message: NotificationMessage): Promise<void> {
     console.log(
       `📧 [dev-notifications] → ${message.to}\n` +
         `   subject: ${message.subject}\n` +
         `   ${message.text.replace(/\n/g, '\n   ')}`,
     );
+    return Promise.resolve();
   }
 }
 

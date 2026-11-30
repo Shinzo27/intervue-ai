@@ -6,12 +6,10 @@ import {
   Patch,
   Post,
   Query,
-  Res,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { Public } from '@thallesp/nestjs-better-auth';
-import type express from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { InternalServiceGuard } from './guards/internal-service.guard';
 import { InternalService } from './internal.service';
