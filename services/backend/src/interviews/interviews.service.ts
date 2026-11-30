@@ -983,7 +983,7 @@ export class InterviewsService {
 
       await tx.application.update({
         where: { id: interview.applicationId },
-        data: { status: 'DECIDED' },
+        data: { status: 'DECIDED', decidedAt: decision.decidedAt },
       });
 
       await tx.auditLog.create({

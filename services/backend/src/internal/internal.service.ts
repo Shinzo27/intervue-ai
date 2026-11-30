@@ -956,7 +956,7 @@ export class InternalService {
 
       await tx.application.update({
         where: { id: applicationId },
-        data: { status: 'DECIDED' },
+        data: { status: 'DECIDED', decidedAt: decision.decidedAt },
       });
 
       await tx.auditLog.create({
