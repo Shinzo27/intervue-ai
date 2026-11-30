@@ -1,7 +1,7 @@
 # Bug list
 
 _As of 2026-11-30._ Bugs found while bringing the stack up, during the 4-day frontend redesign, and while
-writing the API, architecture and database docs. **7 are open** and **23 are fixed**. Each fixed entry
+writing the API, architecture and database docs. **8 are open** and **23 are fixed**. Each fixed entry
 names the commit that fixed it.
 
 Severity: **High** blocks running, building or using a core flow, or breaks a stated guarantee · **Medium** wrong behaviour with a workaround · **Low** cosmetic, tooling or docs.
@@ -19,6 +19,7 @@ Found on 2026-11-30 while documenting the code; verified against the source, not
 | 28 | Low | Backend API | `GET /candidates/entry` and `POST /candidates/entry/start` use the candidate-token guard but aren't `@Public()`, so the session guard rejects candidates first. `POST /interviews/applications/:id` creates nothing. | Dead legacy routes; the portal uses `/interviews/access/:token`. | Remove them. |
 | 29 | Low | Auth | Two `CandidateTokenGuard`s behave differently: one rejects `COMPLETED`/`DECIDED` applications, the other doesn't. | Easy to guard a new route with the wrong one. | Merge into one guard. |
 | 30 | Low | Code health | Unused: permission `jobs:close`; checked by no route: `organization:manage`, `members:manage`, `candidate:view`; never set: statuses `CLOSED`, `ARCHIVED`, `ABANDONED`, `SKIPPED`, `AnswerType.OPTION`; unused model `ConversationSession`. | Misleading when reading the permission matrix and schema. | Remove, or wire them up. |
+| 31 | Medium | Backend tooling | `pnpm --filter backend test:e2e` fails 6/6 before a single assertion: `internal.e2e-spec.ts` seeds the scenario through `POST /interviews`, which now calls `getAuthContext` and answers **403** because the test app bootstraps without Better Auth. | The documented pre-commit check cannot pass, so the internal capability surface (the route set ai-service depends on) has no e2e coverage. | Seed the interview through Prisma like the rest of the chain, or boot `AuthModule` with a session fixture. |
 
 **Also noted (not bugs):** `pnpm install` warns about an unmet peer dependency (`@better-auth/drizzle-adapter` wants `drizzle-orm@^0.45.2`; `0.41.0` is installed). It has no visible effect today. Backend e2e tests (`pnpm --filter backend test:e2e`) need a running database and weren't part of this check.
 

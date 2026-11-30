@@ -65,6 +65,8 @@ what is done, what is open, and the decisions already made, so no chat history i
 3. Remaining open bugs #26–#30 ([bug-list.md](bug-list.md)).
 4. **Voice interviews**, following the 4-day schedule in [voice-interviews-plan.md](voice-interviews-plan.md).
 5. Gaps listed in [walkthrough.md](walkthrough.md) §7 (per-organization settings, file storage, faster image builds).
+6. **Bug #31 (Medium):** the backend e2e suite cannot pass — its seeding call is session-guarded. Worth
+   fixing before touching the internal capability routes, since it is the only e2e coverage they have.
 
 **Open question for the product owner:** should recruiters also be able to record the *first*
 decision? Today only owner and admin can (`interview:evaluate`).
@@ -117,7 +119,9 @@ pnpm --filter candidate-portal lint
 python3 infra/postman/run_collection.py   # full API run against the live stack
 ```
 
-Backend e2e tests (`pnpm --filter backend test:e2e`) need the database running.
+Backend e2e tests (`pnpm --filter backend test:e2e`) need the database running, and currently fail 6/6
+before any assertion: the spec seeds through `POST /interviews`, which is session-guarded now and answers
+403 to the test app. That is bug #31, not a setup problem on your machine.
 
 ## Conventions
 
