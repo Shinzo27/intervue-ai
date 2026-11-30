@@ -9,13 +9,15 @@ import { Field } from "@repo/ui/field";
 import { Input } from "@repo/ui/input";
 import { PasswordInput } from "@/components/auth/password-input";
 import { authClient, useSession } from "@/lib/auth-client";
-import { nextPath } from "@/lib/next-path";
+import { nextPath, withNext } from "@/lib/next-path";
+import { useLocationSearch } from "@/lib/use-location-search";
 
 export default function SignInPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const search = useLocationSearch();
 
   useEffect(() => {
     if (session?.user) router.replace(nextPath());
@@ -61,7 +63,7 @@ export default function SignInPage() {
 
       <p className="text-center text-sm text-muted-fg">
         New to Intervue AI?{" "}
-        <Link href="/sign-up" className="font-medium text-primary hover:underline">
+        <Link href={withNext("/sign-up", search)} className="font-medium text-primary hover:underline">
           Create an account
         </Link>
       </p>

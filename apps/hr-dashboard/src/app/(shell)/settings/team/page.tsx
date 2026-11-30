@@ -25,9 +25,11 @@ import { PageHeader } from "@repo/ui/page-header";
 import { Select } from "@repo/ui/select";
 import { Skeleton } from "@repo/ui/skeleton";
 import { toast } from "@repo/ui/toast";
+import { CopyIconButton } from "@/components/copy-button";
 import { authClient } from "@/lib/auth-client";
 import { formatDate } from "@/lib/format";
 import { canManageMembers, PERMISSION_MATRIX, roleLabel, ROLES } from "@/lib/roles";
+import { invitationLink } from "@/lib/urls";
 import { useOrganization, type Invitation, type Member } from "@/lib/use-organization";
 
 type AnyRole = "owner" | "admin" | "member";
@@ -154,9 +156,9 @@ export default function TeamPage() {
               <Mail className="size-4 text-muted-fg" aria-hidden /> Pending invitations
               <span className="tabular text-sm font-normal text-muted-fg">{pending.length}</span>
             </h2>
-            <Alert variant="warning" title="Invitation emails aren't sent yet">
-              Invitations are recorded, but email delivery and an accept-invitation page don&apos;t exist yet (bug list #4).
-            </Alert>
+            <p className="text-sm text-muted-fg">
+              Each person gets an email with a link to join. You can also copy the link and send it yourself.
+            </p>
             <Card>
               <ul className="divide-y divide-border">
                 {pending.map((invite) => (
@@ -239,6 +241,7 @@ function InvitationRow({ invite, manage, onCancel }: { invite: Invitation; manag
           {roleLabel(invite.role)} · expires {formatDate(invite.expiresAt)}
         </p>
       </div>
+      <CopyIconButton text={invitationLink(invite.id)} label={`Copy invitation link for ${invite.email}`} what="Invitation link" />
       {manage && (
         <IconButton aria-label={`Cancel invitation for ${invite.email}`} size="sm" onClick={onCancel}>
           <X />

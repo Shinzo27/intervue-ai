@@ -9,6 +9,8 @@ import { Field } from "@repo/ui/field";
 import { Input } from "@repo/ui/input";
 import { PasswordInput } from "@/components/auth/password-input";
 import { authClient } from "@/lib/auth-client";
+import { nextPath, withNext } from "@/lib/next-path";
+import { useLocationSearch } from "@/lib/use-location-search";
 
 const MIN_PASSWORD = 8;
 
@@ -30,6 +32,7 @@ export default function SignUpPage() {
   const [error, setError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const search = useLocationSearch();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,7 +54,8 @@ export default function SignUpPage() {
       setBusy(false);
       return;
     }
-    router.replace("/onboarding");
+    // Invited people come back to their invitation; everyone else sets up a workspace.
+    router.replace(nextPath("/onboarding"));
   }
 
   const meter = strength(password);
@@ -101,7 +105,7 @@ export default function SignUpPage() {
 
       <p className="text-center text-sm text-muted-fg">
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-medium text-primary hover:underline">
+        <Link href={withNext("/sign-in", search)} className="font-medium text-primary hover:underline">
           Sign in
         </Link>
       </p>

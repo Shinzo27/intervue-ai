@@ -5,3 +5,9 @@ export const CANDIDATE_PORTAL_URL =
 export function interviewLink(inviteToken: string): string {
   return `${CANDIDATE_PORTAL_URL}/interview/${inviteToken}`;
 }
+
+/** Where an invited teammate accepts (the same link the invitation email carries). */
+export function invitationLink(invitationId: string): string {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}/accept-invitation/${invitationId}`;
+}
