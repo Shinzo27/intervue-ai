@@ -70,8 +70,8 @@ the AI service falls back to its offline `fake` provider.
 ```sh
 git clone https://github.com/Shinzo27/intervue-ai && cd intervue-ai
 pnpm install
-docker compose -f infra/compose/docker-compose.yml up -d --build   # first build takes ~10 min
-python infra/postman/run_collection.py                              # seeds an org, job and candidates
+docker compose -f infra/compose/docker-compose.yml up -d --build   # cold build ~7-10 min
+python3 infra/postman/run_collection.py                             # seeds an org, job and candidates
 ```
 
 | Service | URL |
@@ -86,12 +86,19 @@ The seed script prints a dashboard login (`runner-<tag>@intervue.test` / `Runner
 Stop with `docker compose -f infra/compose/docker-compose.yml stop` (keeps data) or `down -v`
 (wipes it).
 
-Machine-specific notes from the previous PC:
+Machine-specific notes:
 
 - If Docker Desktop is installed alongside the engine, builds may fail on the `desktop-linux`
   context. Add `--context default` (`docker --context default compose ...`).
 - Postgres shell: `docker exec -it intervue-postgres-1 psql -U intervue -d intervue_dev`.
   Table names are PascalCase and need quotes (`select * from "Application";`).
+- Stop anything already listening on **:3000** before `compose up`. If a locally-run API (or any other
+  process) holds the port, the build and the Postgres/Redis containers all come up fine and then the
+  backend container fails at the last step with `ports are not available: exposing port TCP
+  0.0.0.0:3000 ... address already in use`. The fix is `lsof -nP -iTCP:3000 -sTCP:LISTEN` to find it,
+  kill it, then `docker start intervue-backend-1` — no rebuild needed.
+- On macOS only `python3` exists (there is no `python` on a clean PATH), which is what the run recipes
+  above use.
 
 ## Checks to run before committing
 
@@ -100,7 +107,7 @@ pnpm --filter backend lint      # generates the Prisma client first; check-only 
 pnpm --filter backend test      # unit tests
 pnpm --filter hr-dashboard lint
 pnpm --filter candidate-portal lint
-python infra/postman/run_collection.py   # full API run against the live stack
+python3 infra/postman/run_collection.py   # full API run against the live stack
 ```
 
 Backend e2e tests (`pnpm --filter backend test:e2e`) need the database running.
