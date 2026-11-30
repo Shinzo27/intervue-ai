@@ -10,10 +10,35 @@ what is done, what is open, and the decisions already made, so no chat history i
   are complete and verified (design system in `packages/ui`, dashboard, candidate portal,
   marketing, accessibility and performance passes). Usage guide: [frontend.md](frontend.md).
 - **Bugs: 23 fixed, 7 open (#24–#30).** Details and suggested fixes in [bug-list.md](bug-list.md).
-- **Checks last run green:** backend lint 0 problems; backend unit tests 12 suites / 45 tests;
+- **Checks last run green:** backend lint 0 problems; backend unit tests 13 suites / 48 tests;
   the Postman API collection 56/56; dashboard and portal lint clean.
 - **Docs written:** [api.md](api.md), [architecture.md](architecture.md), [database.md](database.md),
   [walkthrough.md](walkthrough.md), [voice-interviews-plan.md](voice-interviews-plan.md).
+
+## Re-checked on a second machine (2026-11-30, evening)
+
+- `pnpm install --frozen-lockfile`, `pnpm --filter backend lint`, `pnpm --filter backend test`,
+  `pnpm --filter hr-dashboard lint`, `pnpm --filter candidate-portal lint` — all green. Test count is now
+  **13 suites / 48 tests** (it was 12/45), so anything still saying 12/45 is one commit behind.
+- Built and ran the Docker stack (`postgres redis backend`) on this machine and ran
+  `python3 infra/postman/run_collection.py` against it: **56/56**, including
+  `Outsider override is denied (cross-org)`.
+- **Bug #24 reproduces two different ways**, and a fix has to handle both:
+  - pipeline with a published version and **no** interview → `DELETE /pipelines/:id` returns **200** and
+    the job is left `status: PUBLISHED` with `pipelineId`, `pipelineVersionId` and `pipeline` all `null`
+    — the frozen snapshot is gone and inviting a candidate to that job can no longer work.
+  - the same delete once an interview exists (`InterviewStage` points at the snapshot stage) →
+    **400 `Foreign key constraint failed`**. So the endpoint is a silent data loss in one state and a
+    raw FK error in the other; the guard has to come before the delete, not after a failure.
+- **Drift to fix:** `Conversation` declares `@@unique([interviewSessionId])` but no migration creates it.
+  `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma` emits
+  `CREATE UNIQUE INDEX "Conversation_interviewSessionId_key" ON "Conversation"("interviewSessionId")`, so
+  the next `migrate dev` will produce migration 12 for it. Either commit that migration or drop the
+  declaration.
+- `docs/master-note.md` §73 still lists the MCP server, Pipeline/Scoring/Action MCP, the conversational
+  interviewer and AI evaluation as "remaining Sprint 5 work". They are implemented
+  (`services/ai-service/src/mcp/{pipeline,scoring,action}` — 12 tools — plus `ai/interviewer` and
+  `evals/`); [ai.md](ai.md) is the current description. Treat master-note §32–§73 as historical intent.
 
 ## Product decisions already made
 
@@ -27,6 +52,8 @@ what is done, what is open, and the decisions already made, so no chat history i
 ## Next work, in suggested order
 
 1. **Bug #24 (High):** deleting a pipeline cascades into its published versions. Block or archive instead.
+   Reproduced both ways — see the re-check above: 200 + a published job with a null snapshot when nothing
+   references the version, `400 Foreign key constraint failed` once an interview does.
 2. **Bug #25 (Medium):** invite, candidate and recruiter interview routes declare no permission.
 3. Remaining open bugs #26–#30 ([bug-list.md](bug-list.md)).
 4. **Voice interviews**, following the 4-day schedule in [voice-interviews-plan.md](voice-interviews-plan.md).
