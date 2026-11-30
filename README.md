@@ -138,11 +138,12 @@ packages/             ui · types · utils · config · eslint-config · typescr
 infra/
   compose/            docker-compose.yml (full stack) · docker-compose.dev.yml (infra only)
   postman/            Postman collection + runnable chain runner
-docs/                 ai.md · architecture.md · database.md · api.md · decisions.md · deployment.md
+docs/                 status.md · ai.md · architecture.md · database.md · api.md · decisions.md · deployment.md
 ```
 
 ## Documentation
 
+- [`docs/status.md`](docs/status.md) — **start here**: current status, next work, decisions made
 - [`docs/ai.md`](docs/ai.md) — MCP tool catalog, scoring architecture, safety rules, eval baseline
 - [`docs/master-note.md`](docs/master-note.md) — the full project master note
 - [`docs/architecture.md`](docs/architecture.md) · [`docs/database.md`](docs/database.md) · [`docs/api.md`](docs/api.md)
