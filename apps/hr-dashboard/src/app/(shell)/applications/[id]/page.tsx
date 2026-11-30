@@ -23,6 +23,8 @@ import { toast } from "@repo/ui/toast";
 import { Forbidden } from "@/components/forbidden";
 import { apiFetch, ApiError } from "@/lib/api";
 import { errorMessage, formatDateTime, fullName } from "@/lib/format";
+import { canOverrideDecision, canRecordDecision } from "@/lib/roles";
+import { useOrganization } from "@/lib/use-organization";
 import { useResource } from "@/lib/use-resource";
 
 /** Above this gap (percentage points) the two models are treated as disagreeing — matches the backend rule. */
@@ -118,7 +120,7 @@ export default function ApplicationReviewPage() {
   );
 
   if (loading) return <ReviewSkeleton />;
-  if (status === 403) return <Forbidden capability="interview:evaluate" what="interview scores" />;
+  if (status === 403) return <Forbidden capability="interview:review" what="interview scores" />;
   if (!review) {
     return (
       <EmptyState
@@ -329,6 +331,8 @@ function ConversationView({ interviewId, candidateName }: { interviewId: string;
 function DecisionCard({ review, onChanged }: { review: Review; onChanged: () => Promise<void> }) {
   const { decision, interview } = review;
   const complete = interview?.status === "COMPLETED";
+  // Hide actions the server would refuse; while the role is loading, show nothing rather than flash buttons.
+  const { myRole } = useOrganization();
 
   async function record(outcome: "PASS" | "FAIL") {
     if (!interview) return;
@@ -384,9 +388,16 @@ function DecisionCard({ review, onChanged }: { review: Review; onChanged: () => 
                 </ol>
               </div>
             )}
-            {interview && <OverrideForm interviewId={interview.id} current={decision.outcome} onChanged={onChanged} />}
+            {interview && canOverrideDecision(myRole) && (
+              <OverrideForm interviewId={interview.id} current={decision.outcome} onChanged={onChanged} />
+            )}
           </>
-        ) : complete ? (
+        ) : complete && myRole && !canRecordDecision(myRole) ? (
+          <p className="text-sm text-muted-fg">
+            The interview is complete. The AI records a recommendation once every answer is scored, or an interviewer,
+            admin or owner can decide now. You can override the decision after it&apos;s recorded.
+          </p>
+        ) : complete && myRole ? (
           <>
             <p className="text-sm text-muted-fg">
               The interview is complete. The AI records a recommendation once every answer is scored; you can also decide now.
@@ -417,6 +428,8 @@ function DecisionCard({ review, onChanged }: { review: Review; onChanged: () => 
               />
             </div>
           </>
+        ) : complete ? (
+          <Skeleton className="h-9 w-full" />
         ) : (
           <p className="text-sm text-muted-fg">A decision can be made once the interview is complete.</p>
         )}

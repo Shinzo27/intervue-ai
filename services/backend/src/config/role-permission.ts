@@ -19,6 +19,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 
     Permission.CANDIDATE_VIEW,
 
+    Permission.INTERVIEW_REVIEW,
     Permission.INTERVIEW_EVALUATE,
 
     Permission.DECISION_OVERRIDE,
@@ -43,6 +44,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 
     Permission.CANDIDATE_VIEW,
 
+    Permission.INTERVIEW_REVIEW,
     Permission.INTERVIEW_EVALUATE,
 
     Permission.DECISION_OVERRIDE,
@@ -61,6 +63,9 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 
     Permission.CANDIDATE_VIEW,
 
+    // Recruiters own the decision, so they read the scores behind it.
+    Permission.INTERVIEW_REVIEW,
+
     // §44: recruiters/admins own the hiring decision, so they may override it.
     Permission.DECISION_OVERRIDE,
 
@@ -72,6 +77,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 
     Permission.CANDIDATE_VIEW,
 
+    Permission.INTERVIEW_REVIEW,
     Permission.INTERVIEW_EVALUATE,
   ],
 };

@@ -35,18 +35,16 @@ by identity. That is what makes "candidates never need an account" safe.
 | `pipeline:create` / `update` | ✅ | ✅ | ✅ | — |
 | `pipeline:delete` | ✅ | ✅ | — | — |
 | `candidate:view` | ✅ | ✅ | ✅ | ✅ |
-| `interview:evaluate` | ✅ | ✅ | **—** | ✅ |
+| `interview:review` (open the review screen) | ✅ | ✅ | ✅ | ✅ |
+| `interview:evaluate` (record the first decision) | ✅ | ✅ | — | ✅ |
 | `decision:override` | ✅ | ✅ | ✅ | — |
 | `audit:view` | ✅ | ✅ | ✅ | — |
 
-**Known inconsistency (open product decision, gate now enforced):** the application review screen
-is gated on `interview:evaluate`, but `RECRUITER` does not hold that capability — so a recruiter
-can own the decision (`decision:override`) yet cannot open the screen that shows the scores behind
-it. The route declared `@RequirePermissions` but the controller never ran `PermissionsGuard`, so
-the metadata was inert and the API answered every member of the organization; the guard is wired
-now, so `RECRUITER` gets 403 as this table says. What remains is the product decision: either grant
-`interview:evaluate` to `RECRUITER`, or split "view evaluation" from "run evaluation" into two
-capabilities. Currently `OWNER`, `ADMIN` and `INTERVIEWER` can open the review screen.
+**Viewing and deciding are separate capabilities.** `GET /applications/:id/review` requires
+`interview:review`, which every role holds, so recruiters can read the scores behind the decisions
+they own. Recording the first decision (`POST /interviews/:id/decision`) still requires
+`interview:evaluate`, and replacing one requires `decision:override`. The dashboard hides the
+decision buttons a role can't use.
 
 ## 3. Role-by-role walkthrough
 
@@ -72,7 +70,7 @@ Admins manage members, publish, review, override, and read audit.
 5. Reads scores and AI evaluations, then **overrides the AI decision** when it is wrong —
    reason required, previous outcome preserved (§44).
 6. Reads the audit trail to see what the AI did and when.
-7. **Cannot** run evaluations (`interview:evaluate` missing) — see the inconsistency above.
+7. Opens the review screen (`interview:review`) and overrides decisions, but cannot record the first decision (`interview:evaluate`).
 
 ### INTERVIEWER — evaluation-only
 1. Can view pipelines (read-only) and candidates.
@@ -222,10 +220,9 @@ Design consequences worth stating in an interview:
 
 | Gap | Impact |
 |---|---|
-| `RECRUITER` lacks `interview:evaluate` | Recruiters cannot open the review screen (§2) |
 | Org settings (10.2) not built | Decision threshold and model choice are env-only, not per-organization |
 | No file/object storage | Resume upload designed for, not implemented |
-| Dashboard has no member-management UI | Roles/invitations are API-only today |
+| Invitations are never emailed | Invited members stay pending (bug list #4) |
 | Next apps ship without production asset optimisation | Fine for demo, not for real traffic |
 | Image build is slow (~10 min cold) | Each Dockerfile installs the workspace; a shared base stage would fix it |
 

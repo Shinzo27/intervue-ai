@@ -1,7 +1,7 @@
 # Bug list
 
-_As of 2026-11-28._ Bugs found while bringing the stack up and during the 4-day frontend redesign.
-**11 are open** and **12 are fixed**. Each fixed entry names the commit that fixed it.
+_As of 2026-11-30._ Bugs found while bringing the stack up and during the 4-day frontend redesign.
+**10 are open** and **13 are fixed**. Each fixed entry names the commit that fixed it.
 
 Severity: **High** blocks running, building or using a core flow · **Medium** wrong behaviour with a workaround · **Low** cosmetic, tooling or docs.
 
@@ -13,7 +13,6 @@ Severity: **High** blocks running, building or using a core flow · **Medium** w
 | 2 | Medium | Backend tooling | `pnpm --filter backend lint` reports 1,902 errors, mostly `no-unsafe-*` on Prisma calls, because the Prisma client isn't generated locally (no `node_modules/.prisma/client`). | Lint is unusable for the backend; the root `pnpm lint` fails. | Run `prisma generate` in a `postinstall` or `prelint` script, then fix any real errors left. |
 | 3 | Medium | Backend tooling | The backend `lint` script runs `eslint --fix`, so linting rewrites source files (13 files were reformatted by one run). | Running lint, or the root `pnpm lint`, leaves unexpected diffs. | Make `lint` check-only; add a separate `lint:fix`. |
 | 4 | Medium | Auth / Team | Better Auth's organization plugin has no `sendInvitationEmail`, and there is no accept-invitation page (the Team screen now lists and cancels pending invitations). | Teammates invited during onboarding stay "pending" and can never join. | Configure `sendInvitationEmail` (Resend transport already exists) and build the Team screen (redesign day 4) with an accept-invitation route. |
-| 5 | Medium | Permissions | `RECRUITER` holds `decision:override` but not `interview:evaluate`, so the application review screen returns 403 for recruiters (see [walkthrough.md](walkthrough.md), section 2). | Recruiters can't see the scores behind the decisions they own. | Product decision: grant `interview:evaluate` to `RECRUITER`, or split "view evaluation" from "run evaluation". |
 | 6 | Low | Backend API | `GET /applications` doesn't return review flags (`needsHumanReview`, model disagreement) or the decision. | The dashboard can't show a "Flagged for review" count; it shows "Decided" instead. | Add a review summary (flag count, decision outcome) to the list response. |
 | 7 | Low | Tooling | `infra/postman/update_collection.py` reads from `C:/Users/PRATHAM/Downloads/…` and writes to `E:/Projects/…`. | The collection can only be regenerated on the original author's machine. | Take the source path as an argument; write next to the script. |
 | 8 | Low | Docs | `docs/api.md`, `docs/architecture.md` and `docs/database.md` are empty but linked from the README (`docs/frontend.md` is now written). | Readers hit blank pages. | Fill them, or remove the links until they're written. |
@@ -39,6 +38,7 @@ Severity: **High** blocks running, building or using a core flow · **Medium** w
 | 10 | Low | Dashboard | Navigation used Unicode glyphs (◱ ▤ ⑃) as icons, with no accessible names when collapsed. | Lucide icons; tooltips and `aria-label`s in the collapsed sidebar. | `b1d2109` |
 | 11 | Low | UI kit (redesign) | Tab strip scrolled vertically because triggers overlapped the list border. | Baseline drawn as an inset shadow. | `ccbff75` |
 | 12 | Low | UI kit (redesign) | Stepper hid step labels on phones with `display: none`, so screen readers heard only "1, 2, 3". | Labels visually hidden but still announced. | `2d5a921` |
+| 13 | Medium | Permissions | `RECRUITER` couldn't open the application review screen: it required `interview:evaluate`, which recruiters don't hold, though they own the decision. | New `interview:review` permission for reading scores, held by every role; recording the first decision still needs `interview:evaluate`. | _this commit_ |
 
 ## How to verify
 

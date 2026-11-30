@@ -46,10 +46,10 @@ export class ApplicationController {
    * Review aggregate for the recruiter review screen: frozen questions,
    * answers, per-question scores with criterion breakdowns, every AI
    * evaluation, and the decision with its override history.
-   * `interview:evaluate` is the capability that unlocks reviewing scores.
+   * `interview:review` unlocks reading scores; every role holds it.
    */
   @Get(':id/review')
-  @RequirePermissions(Permission.INTERVIEW_EVALUATE)
+  @RequirePermissions(Permission.INTERVIEW_REVIEW)
   async getReview(@Req() request: express.Request, @Param('id') id: string) {
     const { organizationId } = await getAuthContext(request);
     return this.applicationService.getReview(organizationId, id);

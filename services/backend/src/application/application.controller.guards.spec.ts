@@ -32,7 +32,7 @@ describe('ApplicationController permission wiring', () => {
     expect(guards ?? []).toContain(PermissionsGuard);
   });
 
-  it('keeps interview:evaluate on the review route', () => {
+  it('keeps interview:review on the review route', () => {
     // Read the handler off the prototype descriptor: a bare method reference
     // is flagged as an unbound method, and it is the metadata we are after.
     const handler = (
@@ -47,6 +47,6 @@ describe('ApplicationController permission wiring', () => {
       handler,
     ) as Permission[];
 
-    expect(permissions).toEqual([Permission.INTERVIEW_EVALUATE]);
+    expect(permissions).toEqual([Permission.INTERVIEW_REVIEW]);
   });
 });
