@@ -39,6 +39,13 @@ what is done, what is open, and the decisions already made, so no chat history i
   interviewer and AI evaluation as "remaining Sprint 5 work". They are implemented
   (`services/ai-service/src/mcp/{pipeline,scoring,action}` — 12 tools — plus `ai/interviewer` and
   `evals/`); [ai.md](ai.md) is the current description. Treat master-note §32–§73 as historical intent.
+- The **AI service** was built and booted here as well, with no LLM keys set: `/health` →
+  `{"ok":true,"service":"intervue-ai-mcp","transport":"http"}`, so the offline `fake` provider is the
+  default path. `/mcp` answers **401** without a token and lists **12 tools** with
+  `Authorization: Bearer dev-mcp-token`. It also needs `Accept: application/json, text/event-stream` —
+  without that header MCP replies `-32000 Not Acceptable` even when authorized, which looks like a
+  broken server. Its `/interviews/:id/*` routes answer with no credentials at all (404 for an unknown
+  id, not 401): that is bug #26, confirmed here rather than only read from the source.
 
 ## Product decisions already made
 
