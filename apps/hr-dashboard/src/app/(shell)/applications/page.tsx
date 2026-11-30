@@ -118,8 +118,9 @@ export default function ApplicationsPage() {
       sortValue: (a) => fullName(a.candidate).toLowerCase(),
       cell: (a) => (
         <div className="flex min-w-0 items-center gap-3">
-          <Avatar name={fullName(a.candidate)} size="sm" />
-          <div className="min-w-0">
+          <Avatar name={fullName(a.candidate)} size="sm" className="hidden sm:flex" />
+          {/* Capped on phones so the status column stays on screen; names and emails truncate. */}
+          <div className="min-w-0 max-w-[9rem] sm:max-w-none">
             <Link data-row-link href={`/applications/${a.id}`} className="block truncate font-medium text-fg hover:text-primary">
               {fullName(a.candidate)}
             </Link>

@@ -174,8 +174,23 @@ export default function TeamPage() {
             <CardTitle>What each role can do</CardTitle>
             <p className="text-sm text-muted-fg">Checked by the server on every request.</p>
           </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
+          <CardContent>
+            {/* Phones: one row per capability with the roles that hold it. */}
+            <ul className="divide-y divide-border sm:hidden">
+              {PERMISSION_MATRIX.map((row) => (
+                <li key={row.capability} className="py-3">
+                  <p className="text-sm text-fg">{row.capability}</p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={`Roles that can ${row.capability.toLowerCase()}`}>
+                    {row.roles.map((role) => (
+                      <li key={role}>
+                        <Badge>{roleLabel(role)}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+            <table className="hidden w-full text-sm sm:table">
               <thead>
                 <tr className="border-b border-border text-left text-xs font-medium text-muted-fg">
                   <th scope="col" className="py-2 pr-4">Capability</th>

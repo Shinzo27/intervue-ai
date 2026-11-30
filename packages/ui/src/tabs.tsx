@@ -9,7 +9,7 @@ export const Tabs = TabsPrimitive.Root;
 export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
   return (
     <TabsPrimitive.List
-      className={cn("flex items-center gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)]", className)}
+      className={cn("flex items-center gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shadow-[inset_0_-1px_0_var(--border)]", className)}
       {...props}
     />
   );
@@ -63,7 +63,7 @@ export function FilterTabs({
       role="group"
       aria-label={label}
       className={cn(
-        "flex items-center gap-1 overflow-x-auto overflow-y-hidden",
+        "flex items-center gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         !bare && "shadow-[inset_0_-1px_0_var(--border)]",
         className,
       )}

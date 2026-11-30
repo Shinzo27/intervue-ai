@@ -109,7 +109,7 @@ export function InviteCandidateSheet({ jobId, jobTitle, trigger, onInvited }: In
           <form onSubmit={submit} className="flex flex-1 flex-col">
             <SheetBody className="space-y-4">
               {error && <Alert variant="danger" title={error} />}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="First name" required>
                   <Input name="firstName" autoComplete="off" required autoFocus />
                 </Field>

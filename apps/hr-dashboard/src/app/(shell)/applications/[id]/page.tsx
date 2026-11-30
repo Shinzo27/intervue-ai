@@ -158,7 +158,7 @@ export default function ApplicationReviewPage() {
         description={`${review.jobPosting.title} · ${review.candidate.email}`}
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="order-2 min-w-0 lg:order-1">
           <Tabs defaultValue="answers">
             <TabsList>
@@ -509,7 +509,7 @@ function ReviewSkeleton() {
         <Skeleton className="h-5 w-32" />
         <Skeleton className="h-8 w-64" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-4">
           <Skeleton className="h-10 w-72" />
           <Skeleton className="h-56" />

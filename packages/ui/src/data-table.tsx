@@ -97,7 +97,7 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={ariaSort}
                   className={cn(
-                    "h-10 whitespace-nowrap border-b border-border px-4 text-xs font-medium text-muted-fg",
+                    "h-10 whitespace-nowrap border-b border-border px-3 text-xs sm:px-4 font-medium text-muted-fg",
                     column.align === "right" ? "text-right" : "text-left",
                     column.hideBelow && hide[column.hideBelow],
                     column.className,
@@ -130,7 +130,7 @@ export function DataTable<T>({
                   {columns.map((column) => (
                     <td
                       key={column.key}
-                      className={cn("h-11 px-4", column.hideBelow && hide[column.hideBelow])}
+                      className={cn("h-11 px-3 sm:px-4", column.hideBelow && hide[column.hideBelow])}
                     >
                       <Skeleton className="h-4 w-3/4" />
                     </td>
@@ -150,7 +150,7 @@ export function DataTable<T>({
                     <td
                       key={column.key}
                       className={cn(
-                        "h-11 px-4 py-2 align-middle",
+                        "h-11 px-3 py-2 align-middle sm:px-4",
                         column.align === "right" && "text-right",
                         column.hideBelow && hide[column.hideBelow],
                         column.className,

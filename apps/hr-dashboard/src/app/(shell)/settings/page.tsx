@@ -70,7 +70,7 @@ export default function SettingsPage() {
             <CardDescription>Saved in this browser.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div role="radiogroup" aria-label="Theme" className="grid gap-3 sm:grid-cols-3">
+            <div role="radiogroup" aria-label="Theme" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {THEMES.map((theme) => {
                 const active = preference === theme.value;
                 return (

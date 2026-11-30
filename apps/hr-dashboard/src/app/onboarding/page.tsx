@@ -191,7 +191,7 @@ function TeamStep({ onDone }: { onDone: () => void }) {
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-3">
             {rows.map((row, index) => (
-              <div key={row.id} className="grid gap-2 sm:grid-cols-[1fr_200px_auto] sm:items-end">
+              <div key={row.id} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_200px_auto] sm:items-end">
                 <Field label={index === 0 ? "Email" : `Email ${index + 1}`}>
                   <Input
                     type="email"

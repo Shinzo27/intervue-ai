@@ -13,7 +13,7 @@ const CRITERIA = [
 /** Split-screen frame for sign-in and sign-up: form left, product proof right. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    <div className="grid grid-cols-1 min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col px-6 py-6 sm:px-10">
         <header className="flex items-center justify-between">
           <BrandMark subtitle="Recruiter console" />

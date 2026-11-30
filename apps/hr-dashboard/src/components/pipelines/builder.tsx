@@ -222,7 +222,7 @@ export function PipelineBuilder({ pipelineId }: { pipelineId: string }) {
         </Alert>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
         <StageRail pipelineId={pipelineId} stages={stages} selectedId={stage?.id} onSelect={setSelectedId} run={run} />
 
         <div className="min-w-0 space-y-4">
@@ -476,7 +476,7 @@ function BuilderSkeleton() {
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-8 w-80" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr] xl:grid-cols-[240px_1fr_300px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr] xl:grid-cols-[240px_1fr_300px]">
         <Skeleton className="h-64" />
         <div className="space-y-4">
           <Skeleton className="h-40" />

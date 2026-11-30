@@ -84,7 +84,7 @@ export function QuestionCard({ question, stageId, index, total, run, api }: Ques
         </div>
       </div>
 
-      <div className="grid gap-px border-t border-border bg-border md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-px border-t border-border bg-border md:grid-cols-2">
         <section className="space-y-3 bg-surface-2/60 p-4">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-fg">Rubric</h4>
