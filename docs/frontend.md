@@ -79,13 +79,15 @@ dev-only `/ui-kit` route shows every component and state in both themes.
 - **Links:** internal navigation uses `next/link`; shared navigation renders it through `LinkProvider`.
 - **Environment:** `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CANDIDATE_PORTAL_URL` (dashboard), `NEXT_PUBLIC_DASHBOARD_URL` (marketing).
 
-## Quality bar (last measured 2026-11-28)
+## Quality bar (last measured 2026-11-30)
 
 | Check | Result |
 |---|---|
 | Lighthouse accessibility | 100 on marketing (desktop and mobile), sign-in, dashboard, jobs, job detail, pipeline builder, applications, application review, audit, team, candidate interview (mobile) |
-| Marketing LCP, production build, mobile, Fast 4G, 4x CPU | 462 ms, CLS 0 |
+| LCP, production builds, 4x CPU | Marketing 462 ms (mobile, Fast 4G) · dashboard 1,210 ms (desktop) · candidate interview 1,718 ms (mobile, Fast 4G); CLS 0 on all |
+| Keyboard | Skip link first, visible focus ring, Cmd/Ctrl+K palette, dialogs trap focus and return it on Escape |
+| Docker | `hr-dashboard` and `candidate-portal` images build and serve the redesigned apps |
 | Lint | `pnpm --filter hr-dashboard lint`, `candidate-portal`, `marketing`, `@repo/ui`: 0 problems |
 | API contract | `python3 infra/postman/run_collection.py`: 56/56 |
 
-Known backend issues that affect the UI, and the workarounds in place, are in [bug-list.md](bug-list.md).
+Before/after screenshots are in [screenshots/](screenshots/). Known backend issues that affect the UI, and the workarounds in place, are in [bug-list.md](bug-list.md).
