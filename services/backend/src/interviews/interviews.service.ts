@@ -918,6 +918,7 @@ export class InterviewsService {
     interviewId: string,
     dto: CreateDecisionDto,
     organizationId: string,
+    userId: string,
   ) {
     const interview = await this.prisma.interviewSession.findUnique({
       where: {
@@ -967,14 +968,37 @@ export class InterviewsService {
 
     const maxScore = scores.reduce((total, score) => total + score.maxScore, 0);
 
-    return this.prisma.decision.create({
-      data: {
-        applicationId: interview.applicationId,
-        outcome: dto.outcome,
-        totalScore,
-        maxScore,
-        reasoning: `Decision created from ${scores.length} evaluated question(s).`,
-      },
+    // One transaction: the decision, the application moving to DECIDED and the
+    // audit event either all land or none do.
+    return this.prisma.$transaction(async (tx) => {
+      const decision = await tx.decision.create({
+        data: {
+          applicationId: interview.applicationId,
+          outcome: dto.outcome,
+          totalScore,
+          maxScore,
+          reasoning: `Decision created from ${scores.length} evaluated question(s).`,
+        },
+      });
+
+      await tx.application.update({
+        where: { id: interview.applicationId },
+        data: { status: 'DECIDED' },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          organizationId: interview.application.organizationId,
+          actorType: 'USER',
+          actorId: userId,
+          action: 'DECISION_CREATED',
+          entityType: 'Decision',
+          entityId: decision.id,
+          metadata: { outcome: dto.outcome, totalScore, maxScore },
+        },
+      });
+
+      return decision;
     });
   }
 

@@ -38,12 +38,17 @@ function buildService(overrides: Overrides = {}) {
       outcome: (args.data as { outcome: string }).outcome,
     })),
     auditLogCreate: jest.fn(async (args: { data: unknown }) => args.data),
-    decisionCreate: jest.fn(async (args: { data: unknown }) => args.data),
+    decisionCreate: jest.fn(async (args: { data: unknown }) => ({
+      id: 'decision-new',
+      ...(args.data as object),
+    })),
+    applicationUpdate: jest.fn(async (args: { data: unknown }) => args.data),
   };
 
   const tx = {
     decisionOverride: { create: calls.decisionOverrideCreate },
-    decision: { update: calls.decisionUpdate },
+    decision: { update: calls.decisionUpdate, create: calls.decisionCreate },
+    application: { update: calls.applicationUpdate },
     auditLog: { create: calls.auditLogCreate },
   };
 
@@ -204,7 +209,7 @@ describe('InterviewsService.createDecision tenant boundary', () => {
     const { service, calls } = buildService({ interviewOrg: OTHER_ORG });
 
     await expect(
-      service.createDecision('interview-1', { outcome: 'PASS' } as never, ORG),
+      service.createDecision('interview-1', { outcome: 'PASS' } as never, ORG, 'user-1'),
     ).rejects.toBeInstanceOf(NotFoundException);
 
     expect(calls.decisionCreate).not.toHaveBeenCalled();
@@ -220,8 +225,30 @@ describe('InterviewsService.createDecision tenant boundary', () => {
       async () => [{ overallScore: 8, maxScore: 10 }],
     );
 
-    await service.createDecision('interview-1', { outcome: 'PASS' } as never, ORG);
+    await service.createDecision('interview-1', { outcome: 'PASS' } as never, ORG, 'user-1');
 
     expect(calls.decisionCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves the application to DECIDED and audits the human decision (bug list #9, #10)', async () => {
+    const { service, calls } = buildService({ decisionExists: false });
+    (service as unknown as { prisma: { score: { findMany: jest.Mock } } }).prisma.score.findMany = jest.fn(
+      async () => [{ overallScore: 8, maxScore: 10 }],
+    );
+
+    await service.createDecision('interview-1', { outcome: 'FAIL' } as never, ORG, 'user-1');
+
+    expect(calls.applicationUpdate).toHaveBeenCalledWith({
+      where: { id: 'app-1' },
+      data: { status: 'DECIDED' },
+    });
+    expect(calls.auditLogCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        actorType: 'USER',
+        actorId: 'user-1',
+        action: 'DECISION_CREATED',
+        entityId: 'decision-new',
+      }),
+    });
   });
 });

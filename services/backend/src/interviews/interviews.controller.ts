@@ -148,12 +148,13 @@ export class InterviewsController {
     @Param('interviewId') interviewId: string,
     @Body() dto: CreateDecisionDto,
   ) {
-    const { organizationId } = await getAuthContext(request);
+    const { userId, organizationId } = await getAuthContext(request);
 
     return this.interviewsService.createDecision(
       interviewId,
       dto,
       organizationId,
+      userId,
     );
   }
 

@@ -942,34 +942,42 @@ export class InternalService {
       );
     }
 
-    const decision = await this.prisma.decision.create({
-      data: {
-        applicationId,
-        outcome: dto.outcome,
-        totalScore: dto.totalScore,
-        maxScore: dto.maxScore,
-        reasoning: dto.reasoning,
-      },
-    });
-
-    await this.prisma.auditLog.create({
-      data: {
-        organizationId: application.organizationId,
-        actorType: 'AI',
-        actorId: dto.requestedBy ?? 'ai-service',
-        action: 'DECISION_CREATED',
-        entityType: 'Decision',
-        entityId: decision.id,
-        metadata: {
+    // Decision, DECIDED status and audit event land together or not at all.
+    return this.prisma.$transaction(async (tx) => {
+      const decision = await tx.decision.create({
+        data: {
+          applicationId,
           outcome: dto.outcome,
           totalScore: dto.totalScore,
           maxScore: dto.maxScore,
-          requestedBy: dto.requestedBy ?? 'ai-service',
+          reasoning: dto.reasoning,
         },
-      },
-    });
+      });
 
-    return decision;
+      await tx.application.update({
+        where: { id: applicationId },
+        data: { status: 'DECIDED' },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          organizationId: application.organizationId,
+          actorType: 'AI',
+          actorId: dto.requestedBy ?? 'ai-service',
+          action: 'DECISION_CREATED',
+          entityType: 'Decision',
+          entityId: decision.id,
+          metadata: {
+            outcome: dto.outcome,
+            totalScore: dto.totalScore,
+            maxScore: dto.maxScore,
+            requestedBy: dto.requestedBy ?? 'ai-service',
+          },
+        },
+      });
+
+      return decision;
+    });
   }
 
   /** Append an audit event (AI/SYSTEM/HUMAN actor typing lives in the DTO). */
