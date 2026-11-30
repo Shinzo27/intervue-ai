@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ClipboardList, Search } from "lucide-react";
 import { Alert } from "@repo/ui/alert";
 import { Avatar } from "@repo/ui/avatar";
+import { Checkbox } from "@repo/ui/checkbox";
+import { BulkActions } from "@/components/applications/bulk-actions";
 import { DataTable, type Column } from "@repo/ui/data-table";
 import { EmptyState } from "@repo/ui/empty-state";
 import { Input } from "@repo/ui/input";
@@ -45,6 +47,7 @@ export default function ApplicationsPage() {
   const [jobId, setJobId] = useState(ALL_JOBS);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
 
   const applications = data?.applications ?? [];
   const inFilter = (a: Application, value: string) => {
@@ -61,8 +64,54 @@ export default function ApplicationsPage() {
 
   const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
+  const pageRows = paginate(visible, currentPage, PAGE_SIZE);
+
+  // Bulk selection works on what's visible; selections hidden by a filter are dropped.
+  const visibleIds = new Set(visible.map((a) => a.id));
+  const chosen = visible.filter((a) => selected.has(a.id));
+  const pageAllSelected = pageRows.length > 0 && pageRows.every((a) => selected.has(a.id));
+  const pageSomeSelected = pageRows.some((a) => selected.has(a.id));
+
+  function toggle(id: string, on: boolean) {
+    setSelected((current) => {
+      const next = new Set([...current].filter((x) => visibleIds.has(x)));
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  function togglePage(on: boolean) {
+    setSelected((current) => {
+      const next = new Set([...current].filter((x) => visibleIds.has(x)));
+      for (const a of pageRows) {
+        if (on) next.add(a.id);
+        else next.delete(a.id);
+      }
+      return next;
+    });
+  }
 
   const columns: Column<Application>[] = [
+    {
+      key: "select",
+      header: (
+        <Checkbox
+          aria-label="Select all applications on this page"
+          checked={pageAllSelected ? true : pageSomeSelected ? "indeterminate" : false}
+          onCheckedChange={(value) => togglePage(value === true)}
+        />
+      ),
+      className: "w-10 pr-0",
+      cell: (a) => (
+        <Checkbox
+          aria-label={`Select ${fullName(a.candidate)}`}
+          checked={selected.has(a.id)}
+          onCheckedChange={(value) => toggle(a.id, value === true)}
+          className="z-10"
+        />
+      ),
+    },
     {
       key: "candidate",
       header: "Candidate",
@@ -165,10 +214,12 @@ export default function ApplicationsPage() {
         </div>
       </div>
 
+      {chosen.length > 0 && <BulkActions applications={chosen} onClear={() => setSelected(new Set())} />}
+
       <DataTable
         label="Applications"
         columns={columns}
-        rows={paginate(visible, currentPage, PAGE_SIZE)}
+        rows={pageRows}
         getRowId={(a) => a.id}
         loading={loading}
         rowLinks
