@@ -132,11 +132,16 @@ export class JobPostingsService {
       throw new NotFoundException('Job posting not found');
     }
 
-    // Published job → immutable snapshot
+    // Published job → immutable snapshot. The questions come only from the
+    // frozen pipelineVersion; `pipeline` says which template it came from
+    // (id, name, status) without the live, possibly edited, stages.
     if (jobPosting.status === 'PUBLISHED') {
+      const { pipeline } = jobPosting;
       return {
         ...jobPosting,
-        pipeline: null,
+        pipeline: pipeline
+          ? { id: pipeline.id, name: pipeline.name, status: pipeline.status }
+          : null,
         pipelineVersion: jobPosting.pipelineVersion,
       };
     }

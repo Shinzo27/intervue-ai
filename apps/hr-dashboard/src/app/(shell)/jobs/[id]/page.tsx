@@ -64,7 +64,7 @@ export default function JobDetailPage() {
   }
 
   const { job, applications } = data;
-  // GET /job-postings/:id returns pipelineId but not the pipeline relation.
+  // Published jobs return a pipeline summary; fall back to the list by id for older responses.
   const pipeline = job.pipeline ?? data.pipelines.find((p) => p.id === job.pipelineId) ?? null;
   const isDraft = job.status === "DRAFT";
   const isPublished = job.status === "PUBLISHED";
