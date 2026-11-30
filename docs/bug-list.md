@@ -1,26 +1,26 @@
 # Bug list
 
-_As of 2026-11-30._ Bugs found while bringing the stack up and during the 4-day frontend redesign.
-**10 are open** and **13 are fixed**. Each fixed entry names the commit that fixed it.
+_As of 2026-11-30._ Bugs found while bringing the stack up, during the 4-day frontend redesign, and while
+writing the API, architecture and database docs. **7 are open** and **23 are fixed**. Each fixed entry
+names the commit that fixed it.
 
-Severity: **High** blocks running, building or using a core flow · **Medium** wrong behaviour with a workaround · **Low** cosmetic, tooling or docs.
+Severity: **High** blocks running, building or using a core flow, or breaks a stated guarantee · **Medium** wrong behaviour with a workaround · **Low** cosmetic, tooling or docs.
 
 ## Open
 
+Found on 2026-11-30 while documenting the code; verified against the source, not yet fixed.
+
 | # | Severity | Area | Bug | Impact | Suggested fix |
 |---|---|---|---|---|---|
-| 1 | Medium | Backend API | `GET /job-postings/:id` returns `pipeline: null` even when `pipelineId` is set (the list endpoint returns it correctly). | Clients think no pipeline is attached. The dashboard works around it by looking the pipeline up by `pipelineId`. | Include the `pipeline` relation in the job-postings `findOne` query. |
-| 2 | Medium | Backend tooling | `pnpm --filter backend lint` reports 1,902 errors, mostly `no-unsafe-*` on Prisma calls, because the Prisma client isn't generated locally (no `node_modules/.prisma/client`). | Lint is unusable for the backend; the root `pnpm lint` fails. | Run `prisma generate` in a `postinstall` or `prelint` script, then fix any real errors left. |
-| 3 | Medium | Backend tooling | The backend `lint` script runs `eslint --fix`, so linting rewrites source files (13 files were reformatted by one run). | Running lint, or the root `pnpm lint`, leaves unexpected diffs. | Make `lint` check-only; add a separate `lint:fix`. |
-| 4 | Medium | Auth / Team | Better Auth's organization plugin has no `sendInvitationEmail`, and there is no accept-invitation page (the Team screen now lists and cancels pending invitations). | Teammates invited during onboarding stay "pending" and can never join. | Configure `sendInvitationEmail` (Resend transport already exists) and build the Team screen (redesign day 4) with an accept-invitation route. |
-| 6 | Low | Backend API | `GET /applications` doesn't return review flags (`needsHumanReview`, model disagreement) or the decision. | The dashboard can't show a "Flagged for review" count; it shows "Decided" instead. | Add a review summary (flag count, decision outcome) to the list response. |
-| 7 | Low | Tooling | `infra/postman/update_collection.py` reads from `C:/Users/PRATHAM/Downloads/…` and writes to `E:/Projects/…`. | The collection can only be regenerated on the original author's machine. | Take the source path as an argument; write next to the script. |
-| 8 | Low | Docs | `docs/api.md`, `docs/architecture.md` and `docs/database.md` are empty but linked from the README (`docs/frontend.md` is now written). | Readers hit blank pages. | Fill them, or remove the links until they're written. |
-| 9 | Medium | Backend API | Recording a decision (`POST /interviews/:id/decision`, and overrides) leaves the application in `COMPLETED` instead of moving it to `DECIDED`. | Decided candidates stay under "Awaiting decision" in the applications list and on the dashboard. The review page derives "Decided" from the decision as a workaround. | Set the application status to `DECIDED` in the same transaction that creates the decision. |
-| 10 | Medium | Audit | A decision recorded by a person (`POST /interviews/:id/decision`) writes no audit event; only AI-created decisions and overrides are audited. | Breaks the "every action, human or AI, lands in the audit trail" promise for a hiring decision. | Write an audit event with `actorType: USER` when the decision is created. |
-| 11 | Medium | Permissions | Better Auth's organization roles (`services/backend/src/auth/permissions.ts`) let a `recruiter` create invitations and update members, while the app's own matrix reserves member management for owner and admin. | A recruiter could invite people or change roles by calling Better Auth directly; the Team screen hides those controls, but the server allows them. | Align the Better Auth `recruiter` role with the app matrix (drop `member` and `invitation` permissions). |
+| 24 | High | Pipelines | `DELETE /api/pipelines/:id` hard-deletes the pipeline, and `PipelineVersion` cascades from it. | A published job loses its frozen question snapshot, which breaks "published versions never change". | Refuse to delete a pipeline that has published versions, or archive it instead. |
+| 25 | Medium | Permissions | `POST /applications/invite`, the candidate routes and the recruiter interview routes declare no permission, so any member passes. | An interviewer can invite candidates and submit answers. | Add `@RequirePermissions` (e.g. `jobs:publish` or a new `candidates:invite`) to each. |
+| 26 | Medium | AI service | The interviewer HTTP routes (`/interviews/:id/start`, `chat`, `chat/stream`) have no authentication; the interview id is the only capability. | Anyone with an interview id can drive that interview. The code marks this "Phase 9". | Require the candidate invite token on these routes. |
+| 27 | Medium | Scoring | `POST /interviews/:id/answers/:answerId/evaluate` scores by text length (`mock-evaluator-v1`) and uses `score.create`. | Fails on the unique `(applicationId, questionVersionId)` when the ai-service already scored that question, and the reverse. | Route evaluation through the ai-service, or upsert and mark the mock clearly. |
+| 28 | Low | Backend API | `GET /candidates/entry` and `POST /candidates/entry/start` use the candidate-token guard but aren't `@Public()`, so the session guard rejects candidates first. `POST /interviews/applications/:id` creates nothing. | Dead legacy routes; the portal uses `/interviews/access/:token`. | Remove them. |
+| 29 | Low | Auth | Two `CandidateTokenGuard`s behave differently: one rejects `COMPLETED`/`DECIDED` applications, the other doesn't. | Easy to guard a new route with the wrong one. | Merge into one guard. |
+| 30 | Low | Code health | Unused: permission `jobs:close`; checked by no route: `organization:manage`, `members:manage`, `candidate:view`; never set: statuses `CLOSED`, `ARCHIVED`, `ABANDONED`, `SKIPPED`, `AnswerType.OPTION`; unused model `ConversationSession`. | Misleading when reading the permission matrix and schema. | Remove, or wire them up. |
 
-**Also noted (not bugs):** `pnpm install` warns about an unmet peer dependency (`@better-auth/drizzle-adapter` wants `drizzle-orm@^0.45.2`; `0.41.0` is installed). It has no visible effect today.
+**Also noted (not bugs):** `pnpm install` warns about an unmet peer dependency (`@better-auth/drizzle-adapter` wants `drizzle-orm@^0.45.2`; `0.41.0` is installed). It has no visible effect today. Backend e2e tests (`pnpm --filter backend test:e2e`) need a running database and weren't part of this check.
 
 ## Fixed
 
@@ -39,8 +39,19 @@ Severity: **High** blocks running, building or using a core flow · **Medium** w
 | 11 | Low | UI kit (redesign) | Tab strip scrolled vertically because triggers overlapped the list border. | Baseline drawn as an inset shadow. | `ccbff75` |
 | 12 | Low | UI kit (redesign) | Stepper hid step labels on phones with `display: none`, so screen readers heard only "1, 2, 3". | Labels visually hidden but still announced. | `2d5a921` |
 | 13 | Medium | Permissions | `RECRUITER` couldn't open the application review screen: it required `interview:evaluate`, which recruiters don't hold, though they own the decision. | New `interview:review` permission for reading scores, held by every role; recording the first decision still needs `interview:evaluate`. | `4562610` |
+| 14 | Medium | Backend API | `GET /job-postings/:id` returned `pipeline: null` for published jobs even when `pipelineId` was set. | Returns the pipeline's id, name and status; questions still come only from the frozen version. | `3bcc206` |
+| 15 | Medium | Backend tooling | Backend lint reported 1,902 errors because the Prisma client wasn't generated; with it, 162 real problems remained. | `lint` and `test` run `prisma generate`; test-only rule relaxations; remaining errors fixed; 15 empty generated specs removed. Lint 0 problems, 45/45 unit tests. | `2c423c8`, `1e81620`, `8ce2d91` |
+| 16 | Medium | Backend tooling | The backend `lint` script ran `eslint --fix`, so linting rewrote source files. | `lint` is check-only; `lint:fix` applies fixes. | `2c423c8` |
+| 17 | Medium | Auth / Team | No invitation emails and no accept-invitation page, so invited teammates stayed pending forever. | Better Auth sends invitations through the notification transport (Resend or logged); `/accept-invitation/:id` handles sign-in/sign-up, accept and decline; Team screen can copy the link. | `846808e` |
+| 18 | Low | Backend API | `GET /applications` had no review flags or decision. | Each row carries `review`: flagged answer count, `needsHumanReview`, decision and whether it was overridden. Dashboard adds a "Needs review" filter and badge. | `c5388a9` |
+| 19 | Low | Tooling | `infra/postman/update_collection.py` read from `C:/Users/…` and wrote to `E:/Projects/…`. | Optional source argument; writes next to itself; re-runs replace folders instead of duplicating. | `beb2c61` |
+| 20 | Low | Docs | `docs/api.md`, `docs/architecture.md` and `docs/database.md` were empty but linked from the README. | Written from the code. | `8f36a6d` |
+| 21 | Medium | Backend API | Recording a decision left the application `COMPLETED` instead of `DECIDED`. | Decision, `DECIDED` status and `decidedAt` are written in one transaction (human and AI paths). | `9328091`, `3ff6d03` |
+| 22 | Medium | Audit | A decision recorded by a person wrote no audit event. | `DECISION_CREATED` with `actorType: USER` in the same transaction. | `9328091` |
+| 23 | Medium | Permissions | Better Auth's org roles let a recruiter invite people, change roles and rename the organization by calling Better Auth directly; admins could update or delete the organization. | Roles aligned with the app matrix: owners manage the organization, owners and admins manage members and invitations. Recruiter calls now return 403. | `d474552` |
 
 ## How to verify
 
 - Stack: `docker compose -f infra/compose/docker-compose.yml up --build`, then `python3 infra/postman/run_collection.py`. The last run passed 56/56.
-- Frontend lint: `pnpm --filter hr-dashboard lint` and `pnpm --filter candidate-portal lint`. Both pass with 0 problems.
+- Backend: `pnpm --filter backend lint` (0 problems) and `pnpm --filter backend test` (12 suites, 45 tests).
+- Frontend lint: `pnpm --filter hr-dashboard lint`, `candidate-portal`, `marketing`, `@repo/ui`. All pass with 0 problems.

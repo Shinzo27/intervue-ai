@@ -222,7 +222,6 @@ Design consequences worth stating in an interview:
 |---|---|
 | Org settings (10.2) not built | Decision threshold and model choice are env-only, not per-organization |
 | No file/object storage | Resume upload designed for, not implemented |
-| Invitations are never emailed | Invited members stay pending (bug list #4) |
 | Next apps ship without production asset optimisation | Fine for demo, not for real traffic |
 | Image build is slow (~10 min cold) | Each Dockerfile installs the workspace; a shared base stage would fix it |
 
