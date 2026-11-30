@@ -1,0 +1,99 @@
+# Voice interviews: plan
+
+_Status (2026-11-30): planned, not started._ The marketing pricing page sells a **Screening + Voice** plan
+with "voice-based interviews". The product doesn't have them yet. This plan adds them.
+
+## What we're building
+
+A candidate opens the same interview link and can **talk instead of type**. The AI interviewer reads each
+question aloud; the candidate answers by speaking; their answer is transcribed, shown back for a quick
+check, and then goes through exactly the same scoring, decision and audit flow as a typed answer.
+
+Recruiters choose per job whether interviews are **text only**, **voice**, or **candidate's choice**.
+On the review screen, voice answers show their transcript, marked as spoken.
+
+### Decisions this plan makes
+
+| Question | Decision | Why |
+|---|---|---|
+| Real-time speech-to-speech, or turn-based? | **Turn-based** for v1: record answer → transcribe → existing text pipeline → speak the reply. | Reuses the interviewer agent, scoring, decisions and audit unchanged. Real-time voice (OpenAI Realtime over WebRTC) is a v2 upgrade on the same UI. |
+| Which speech providers? | Transcription: OpenAI (`gpt-4o-mini-transcribe`) or Groq (`whisper-large-v3-turbo`). Speech: OpenAI TTS (`gpt-4o-mini-tts`). A `fake` provider for tests and offline demos. | Both keys are already configured for the LLM; same provider-registry pattern as `services/ai-service/src/llm`. |
+| Do we store the audio? | **No, transcripts only** in v1. Audio is streamed to the provider and discarded. | There is no object storage yet (see walkthrough "Known gaps"), and not keeping candidate voice recordings is the simpler privacy position. Recording storage is a v2 option behind consent. |
+| How is a spoken answer scored? | As text, from the transcript, saved as `AnswerType.TRANSCRIPT` (already in the schema). The scoring prompt is told it's a transcript, so filler words and disfluencies aren't penalised. | Fair to speakers; no new scoring model. |
+| Can the candidate fall back to typing? | **Always**, on every question. | Accessibility (deaf/hard-of-hearing candidates, speech differences), broken mics, noisy rooms. |
+| MCQ questions? | Stay tap-to-choose, with the question read aloud. | Transcribing "the second one" adds error for no gain. |
+
+## Architecture
+
+```
+candidate-portal                       ai-service                         backend
+  mic (MediaRecorder, webm/opus)
+     │  POST /api/interview/:id/voice/transcribe  (same-origin proxy)
+     └──────────────────────────────► /interviews/:id/transcribe ──► STT provider
+                                         returns { text, durationMs }
+  candidate confirms / edits text
+     │  existing chat/stream turn, with { mode: "voice" }
+     └──────────────────────────────► interviewer agent (unchanged) ───► answers saved as TRANSCRIPT
+  reply text ◄──────────────────────── SSE (unchanged)
+     │  POST /api/interview/:id/voice/speak { text }
+     └──────────────────────────────► /interviews/:id/speak ──────► TTS provider
+  <audio> plays the reply ◄────────── audio/mpeg stream
+```
+
+- **Auth** is the candidate invite token, exactly as for chat; the speech routes check that the interview is in progress.
+- **Limits:** max 3 minutes and 10 MB per answer; per-interview rate limit on transcribe/speak; spend logged on the interview like LLM usage.
+- **Failure:** if transcription or speech fails, the portal says so and drops to typing for that turn. The interview never blocks on audio.
+
+## Work by area
+
+### Backend (`services/backend`)
+1. `JobPosting.interviewMode` enum `TEXT | VOICE | CHOICE`, default `TEXT` (migration).
+2. Accept `TRANSCRIPT` answers on the candidate answer route; store `{ mode: "voice", durationMs, provider }` in `Message.metadata`.
+3. Audit events: `interview.voice_consent_given`, `answer.transcribed` (provider and duration, never the audio).
+4. Expose `interviewMode` on the candidate's interview payload and in the job create/update DTOs.
+
+### AI service (`services/ai-service`)
+1. `src/speech/`: `SpeechProvider` interface (`transcribe(audio, mime)`, `synthesize(text, voice)`), with `openai`, `groq` (transcribe only) and `fake` adapters; env `STT_PROVIDER`, `TTS_PROVIDER`, `TTS_VOICE`.
+2. HTTP routes `POST /interviews/:id/transcribe` (multipart) and `POST /interviews/:id/speak` (streams `audio/mpeg`).
+3. Scoring prompt: add "this answer is a speech transcript" when `type === TRANSCRIPT`.
+4. Tests: fake-provider round trip, size/duration limits, provider failure → typed fallback.
+
+### Candidate portal (`apps/candidate-portal`)
+1. **Before the interview:** a mic check screen with a consent line ("Your answers are transcribed; audio isn't stored"), a live input-level meter, and "Use text instead".
+2. **Each question:** the interviewer's message plays aloud (with a replay button; the text stays on screen as captions); a large record button with timer, waveform and stop; then the transcript appears in the composer to confirm, edit or re-record.
+3. States: listening, transcribing (spinner), speaking, mic blocked (instructions per browser), offline.
+4. Keyboard: Space toggles recording when the composer isn't focused; everything also reachable by Tab. Respects `prefers-reduced-motion` for the waveform.
+5. Same-origin proxy routes `api/interview/[id]/voice/{transcribe,speak}`, like the existing chat proxy.
+
+### HR dashboard (`apps/hr-dashboard`)
+1. Job form: "Interview mode" radio (Text / Voice / Candidate's choice) with a one-line explanation each.
+2. Review screen: a "Spoken" badge on transcript answers and the answer duration; transcript tab marks voice turns.
+3. Job list and detail show the mode.
+
+### Marketing (`apps/marketing`)
+Keep the **Screening + Voice** plan, but its copy must match what ships: "turn-based voice interviews with
+transcripts; candidates can always type". Until it ships, voice is marked "Coming soon".
+
+## Schedule (4 days)
+
+| Day | Goal | Done when |
+|---|---|---|
+| 1 | Speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
+| 2 | Backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
+| 3 | Portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) |
+| 4 | Hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| Safari's MediaRecorder produces `audio/mp4`, not webm | Send the recorded MIME type; both providers accept mp4/m4a. Test on iOS on day 3. |
+| Transcription errors penalise the candidate | Candidate confirms or edits the transcript before submitting; scoring prompt knows it's speech. |
+| Accents and speech differences | Typing is always available; the transcription provider is recorded on the answer so issues can be traced. |
+| Cost per interview grows | TTS only for interviewer turns (short); spend logged per interview; per-organization caps later. |
+| Recording consent | No audio stored in v1; explicit consent line before the mic opens, logged as an audit event. |
+
+## Out of scope for v1
+
+Real-time speech-to-speech, storing or replaying candidate audio, video, voice-based identity checks, and
+languages other than English.

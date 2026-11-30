@@ -9,7 +9,17 @@ import { Switch } from "@repo/ui/switch";
 import { SIGN_UP_URL } from "@/lib/links";
 import { Section, SectionHeading } from "./section";
 
-const PLANS = [
+type Feature = string | { label: string; soon: boolean };
+
+// Voice interviews are planned (docs/voice-interviews-plan.md); keep "Coming soon" until they ship.
+const PLANS: {
+  name: string;
+  description: string;
+  monthly: number;
+  annual: number;
+  recommended: boolean;
+  features: Feature[];
+}[] = [
   {
     name: "Screening",
     description: "Structured AI screening for teams that want consistent candidate evaluation.",
@@ -26,13 +36,13 @@ const PLANS = [
   },
   {
     name: "Screening + Voice",
-    description: "Everything in Screening, with conversational voice interviews for deeper assessment.",
+    description: "Everything in Screening, plus voice interviews where candidates answer out loud.",
     monthly: 99,
     annual: 79,
     recommended: true,
     features: [
       "Everything in Screening",
-      "Voice-based interviews",
+      { label: "Voice interviews", soon: true },
       "Conversation transcripts",
       "Two-model scoring",
       "Priority support",
@@ -76,11 +86,16 @@ export function Pricing() {
               <a href={SIGN_UP_URL}>Start with {plan.name}</a>
             </Button>
             <ul className="mt-8 space-y-3 border-t border-border pt-8">
-              {plan.features.map((feature) => (
-                <li key={feature} className="flex gap-3 text-[15px] text-fg">
-                  <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /> {feature}
-                </li>
-              ))}
+              {plan.features.map((feature) => {
+                const label = typeof feature === "string" ? feature : feature.label;
+                const soon = typeof feature !== "string" && feature.soon;
+                return (
+                  <li key={label} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-fg">
+                    <Check className="size-5 shrink-0 text-primary" aria-hidden /> {label}
+                    {soon && <Badge variant="neutral">Coming soon</Badge>}
+                  </li>
+                );
+              })}
             </ul>
           </li>
         ))}
