@@ -11,14 +11,16 @@ export const owner = ac.newRole({
   ...defaultStatements,
 });
 
-export const admin = ac.newRole({
-  ...defaultStatements,
-});
+// These roles gate Better Auth's own /api/auth/organization/* endpoints and
+// must match the app matrix in config/role-permission.ts: only owners manage
+// the organization itself (organization:manage), owners and admins manage
+// members and invitations (members:manage), and nobody else does either.
 
-export const recruiter = ac.newRole({
-  organization: ['update'],
-  member: ['create', 'update'],
+export const admin = ac.newRole({
+  member: ['create', 'update', 'delete'],
   invitation: ['create', 'cancel'],
 });
+
+export const recruiter = ac.newRole({});
 
 export const interviewer = ac.newRole({});
