@@ -245,7 +245,7 @@ No screen counts as done until it passes the checklist below in both themes. Run
 
 **Open decisions**
 
-- [ ] Should a RECRUITER be able to open the review screen? Today it returns 403 because the role lacks `interview:evaluate` (see [walkthrough.md](walkthrough.md)). The review screen design assumes yes.
-- [ ] Brand name, logo and wordmark: keep "Intervue AI" with a new wordmark, or rebrand?
-- [ ] Pricing content on the marketing page: real tiers, or placeholder?
-- [ ] Is mobile support required for the HR dashboard, or desktop-first with a read-only mobile view?
+- [x] Should a RECRUITER be able to open the review screen? **Yes.** Viewing is now its own permission, `interview:review`, held by every role; recording the first decision still needs `interview:evaluate`, and the dashboard hides buttons a role can't use (see [walkthrough.md](walkthrough.md), section 2).
+- [x] Brand name, logo and wordmark: **keep "Intervue AI"** with the current wordmark.
+- [x] Pricing content on the marketing page: keep both tiers. **Voice interviews will be built**; until they ship, the pricing card marks them "Coming soon". Plan: [voice-interviews-plan.md](voice-interviews-plan.md).
+- [x] Is mobile support required for the HR dashboard? **Not fully, but it must look good.** Every screen now fits a 390 px phone with no sideways scrolling: responsive grids get a single column, tables tighten and truncate, the permission matrix becomes a list, tab strips hide their scrollbar.

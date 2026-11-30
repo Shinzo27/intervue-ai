@@ -38,7 +38,7 @@ Severity: **High** blocks running, building or using a core flow · **Medium** w
 | 10 | Low | Dashboard | Navigation used Unicode glyphs (◱ ▤ ⑃) as icons, with no accessible names when collapsed. | Lucide icons; tooltips and `aria-label`s in the collapsed sidebar. | `b1d2109` |
 | 11 | Low | UI kit (redesign) | Tab strip scrolled vertically because triggers overlapped the list border. | Baseline drawn as an inset shadow. | `ccbff75` |
 | 12 | Low | UI kit (redesign) | Stepper hid step labels on phones with `display: none`, so screen readers heard only "1, 2, 3". | Labels visually hidden but still announced. | `2d5a921` |
-| 13 | Medium | Permissions | `RECRUITER` couldn't open the application review screen: it required `interview:evaluate`, which recruiters don't hold, though they own the decision. | New `interview:review` permission for reading scores, held by every role; recording the first decision still needs `interview:evaluate`. | _this commit_ |
+| 13 | Medium | Permissions | `RECRUITER` couldn't open the application review screen: it required `interview:evaluate`, which recruiters don't hold, though they own the decision. | New `interview:review` permission for reading scores, held by every role; recording the first decision still needs `interview:evaluate`. | `4562610` |
 
 ## How to verify
 
