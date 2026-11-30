@@ -15,6 +15,12 @@ export interface Application {
   completedAt?: string | null;
   candidate: Candidate;
   jobPosting?: { id?: string; title: string };
+  /** List-only summary: answers that need a human look, and the decision. */
+  review?: {
+    flaggedAnswers: number;
+    needsHumanReview: boolean;
+    decision: { outcome: "PASS" | "FAIL"; overridden: boolean } | null;
+  };
 }
 
 export interface Job {

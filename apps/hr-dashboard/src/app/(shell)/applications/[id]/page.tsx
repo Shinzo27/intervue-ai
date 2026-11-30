@@ -149,7 +149,7 @@ export default function ApplicationReviewPage() {
       <PageHeader
         eyebrow={
           <>
-            {/* POST /interviews/:id/decision leaves the application COMPLETED (bug list #9), so derive it. */}
+            {/* Applications decided before the DECIDED fix are still COMPLETED, so derive it from the decision. */}
             <StatusPill status={review.decision ? "DECIDED" : review.application.status} />
             {review.interview && <Badge variant="outline">Interview {review.interview.status.toLowerCase().replace("_", " ")}</Badge>}
           </>

@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ClipboardList, Search } from "lucide-react";
+import { AlertTriangle, ClipboardList, Search } from "lucide-react";
 import { Alert } from "@repo/ui/alert";
 import { Avatar } from "@repo/ui/avatar";
+import { Badge } from "@repo/ui/badge";
 import { Checkbox } from "@repo/ui/checkbox";
 import { BulkActions } from "@/components/applications/bulk-actions";
 import { DataTable, type Column } from "@repo/ui/data-table";
@@ -25,12 +26,15 @@ import { useResource } from "@/lib/use-resource";
 const PAGE_SIZE = 25;
 const ALL_JOBS = "__all";
 
-const FILTERS: { value: string; label: string; statuses: string[] | null }[] = [
-  { value: "all", label: "All", statuses: null },
-  { value: "awaiting", label: "Awaiting decision", statuses: ["COMPLETED"] },
-  { value: "active", label: "In progress", statuses: ["STARTED", "IN_PROGRESS"] },
-  { value: "invited", label: "Invited", statuses: ["INVITED"] },
-  { value: "decided", label: "Decided", statuses: ["DECIDED"] },
+const byStatus = (...statuses: string[]) => (a: Application) => statuses.includes(a.status);
+
+const FILTERS: { value: string; label: string; match: (a: Application) => boolean }[] = [
+  { value: "all", label: "All", match: () => true },
+  { value: "awaiting", label: "Awaiting decision", match: byStatus("COMPLETED") },
+  { value: "review", label: "Needs review", match: (a) => a.review?.needsHumanReview === true },
+  { value: "active", label: "In progress", match: byStatus("STARTED", "IN_PROGRESS") },
+  { value: "invited", label: "Invited", match: byStatus("INVITED") },
+  { value: "decided", label: "Decided", match: byStatus("DECIDED") },
 ];
 
 async function loadApplications() {
@@ -50,10 +54,7 @@ export default function ApplicationsPage() {
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
 
   const applications = data?.applications ?? [];
-  const inFilter = (a: Application, value: string) => {
-    const statuses = FILTERS.find((f) => f.value === value)?.statuses;
-    return !statuses || statuses.includes(a.status);
-  };
+  const inFilter = (a: Application, value: string) => (FILTERS.find((f) => f.value === value)?.match ?? (() => true))(a);
   const needle = query.trim().toLowerCase();
   const visible = applications.filter(
     (a) =>
@@ -136,7 +137,21 @@ export default function ApplicationsPage() {
       sortValue: (a) => a.jobPosting?.title ?? "",
       cell: (a) => <span className="text-fg">{a.jobPosting?.title ?? "—"}</span>,
     },
-    { key: "status", header: "Status", sortValue: (a) => a.status, cell: (a) => <StatusPill status={a.status} /> },
+    {
+      key: "status",
+      header: "Status",
+      sortValue: (a) => a.status,
+      cell: (a) => (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <StatusPill status={a.status} />
+          {a.review?.needsHumanReview && (
+            <Badge variant="warning">
+              <AlertTriangle aria-hidden /> {a.review.flaggedAnswers} to review
+            </Badge>
+          )}
+        </div>
+      ),
+    },
     {
       key: "invited",
       header: "Invited",

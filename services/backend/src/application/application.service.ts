@@ -71,18 +71,38 @@ export class ApplicationService {
   }
 
   async findAll(organizationId: string) {
-    return this.prisma.application.findMany({
+    const applications = await this.prisma.application.findMany({
       where: {
         organizationId,
       },
       include: {
         candidate: true,
         jobPosting: true,
+        decision: { include: { _count: { select: { overrides: true } } } },
+        scores: { select: { questionVersionId: true, maxScore: true } },
+        interviewSession: {
+          select: {
+            answers: {
+              select: {
+                questionVersionId: true,
+                evaluations: { select: { status: true, score: true } },
+              },
+            },
+          },
+        },
       },
       orderBy: {
         createdAt: 'desc',
       },
     });
+
+    // List rows carry a review summary, not the evaluation rows themselves.
+    return applications.map(
+      ({ decision, scores, interviewSession, ...application }) => ({
+        ...application,
+        review: summarizeReview(decision, scores, interviewSession),
+      }),
+    );
   }
 
   async findOne(organizationId: string, id: string) {
@@ -373,4 +393,61 @@ export class ApplicationService {
       },
     };
   }
+}
+
+/** Percentage-point gap between two model scores that flags a question for review. */
+export const DISAGREEMENT_THRESHOLD_PCT = 20;
+
+/**
+ * What the applications list needs to know without loading every evaluation:
+ * how many answers need a human look (models disagree by more than the
+ * threshold, or every model run failed) and the decision, if any.
+ */
+export function summarizeReview(
+  decision: { outcome: string; _count: { overrides: number } } | null,
+  scores: { questionVersionId: string; maxScore: number }[],
+  interviewSession: {
+    answers: {
+      questionVersionId: string;
+      evaluations: { status: string; score: unknown }[];
+    }[];
+  } | null,
+) {
+  const maxByQuestion = new Map(
+    scores.map((s) => [s.questionVersionId, s.maxScore]),
+  );
+  let flaggedAnswers = 0;
+
+  for (const answer of interviewSession?.answers ?? []) {
+    const runs = answer.evaluations;
+    if (runs.length === 0) continue;
+    const completed = runs
+      .filter((r) => r.status === 'COMPLETED' && r.score !== null)
+      .map((r) => Number(r.score));
+    if (completed.length === 0) {
+      if (runs.every((r) => r.status === 'FAILED')) flaggedAnswers += 1;
+      continue;
+    }
+    const max = maxByQuestion.get(answer.questionVersionId) ?? 0;
+    if (completed.length > 1 && max > 0) {
+      const percents = completed.map((score) => (score / max) * 100);
+      if (
+        Math.max(...percents) - Math.min(...percents) >
+        DISAGREEMENT_THRESHOLD_PCT
+      ) {
+        flaggedAnswers += 1;
+      }
+    }
+  }
+
+  return {
+    flaggedAnswers,
+    needsHumanReview: flaggedAnswers > 0,
+    decision: decision
+      ? {
+          outcome: decision.outcome,
+          overridden: decision._count.overrides > 0,
+        }
+      : null,
+  };
 }
