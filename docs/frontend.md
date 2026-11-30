@@ -85,6 +85,7 @@ dev-only `/ui-kit` route shows every component and state in both themes.
 |---|---|
 | Lighthouse accessibility | 100 on marketing (desktop and mobile), sign-in, dashboard, jobs, job detail, pipeline builder, applications, application review, audit, team, candidate interview (mobile) |
 | LCP, production builds, 4x CPU | Marketing 462 ms (mobile, Fast 4G) · dashboard 1,210 ms (desktop) · candidate interview 1,718 ms (mobile, Fast 4G); CLS 0 on all |
+| Phone (390 px) | Every dashboard screen fits with no sideways scrolling; tables keep name and status on screen; permission matrix is a list. Desktop-first, but it must look good on a phone |
 | Keyboard | Skip link first, visible focus ring, Cmd/Ctrl+K palette, dialogs trap focus and return it on Escape |
 | Docker | `hr-dashboard` and `candidate-portal` images build and serve the redesigned apps |
 | Lint | `pnpm --filter hr-dashboard lint`, `candidate-portal`, `marketing`, `@repo/ui`: 0 problems |
