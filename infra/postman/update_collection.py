@@ -8,15 +8,22 @@ Keeps every existing request untouched. Appends:
   15 - Sprint 5: Decisions & Overrides
   16 - Internal API (ai-service capability surface)  [service-token auth]
 Adds the collection variables the new requests chain on.
+
+Usage:
+  python3 infra/postman/update_collection.py [SOURCE_COLLECTION]
+
+SOURCE_COLLECTION defaults to Intervue_AI.postman_collection.json next to this
+script. The result is always written there. Folders that already exist (by
+name) are replaced rather than duplicated, so re-running is safe.
 """
 
 import json
 import re
-import shutil
+import sys
 from pathlib import Path
 
-SRC = Path(r"C:/Users/PRATHAM/Downloads/Intervue_AI_Production_Grade_CORRECTED.postman_collection.json")
-REPO_COPY = Path(r"E:/Projects/intervue-ai/infra/postman/Intervue_AI.postman_collection.json")
+REPO_COPY = Path(__file__).resolve().parent / "Intervue_AI.postman_collection.json"
+SRC = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO_COPY
 
 collection = json.loads(SRC.read_text(encoding="utf-8"))
 
@@ -588,8 +595,10 @@ f16 = folder(
 
 # ------------------------------------------------------------------ append
 
-for f in (f11, f12, f13, f14, f15, f16):
-    collection["item"].append(f)
+new_folders = (f11, f12, f13, f14, f15, f16)
+new_names = {f["name"] for f in new_folders}
+collection["item"] = [f for f in collection["item"] if f.get("name") not in new_names]
+collection["item"].extend(new_folders)
 
 # Update collection description to reflect coverage.
 info = collection.get("info", {})
@@ -605,12 +614,9 @@ collection["info"] = info
 # ------------------------------------------------------------------ write
 
 out = json.dumps(collection, indent=2, ensure_ascii=False) + "\n"
-shutil.copy2(SRC, SRC.with_suffix(".pre-sprint45.bak.json"))
-SRC.write_text(out, encoding="utf-8")
-REPO_COPY.parent.mkdir(parents=True, exist_ok=True)
 REPO_COPY.write_text(out, encoding="utf-8")
 
-print("updated:", SRC)
-print("repo copy:", REPO_COPY)
+print("source:", SRC)
+print("written:", REPO_COPY)
 print("folders:", len(collection["item"]))
 print("vars:", len(collection["variable"]))
