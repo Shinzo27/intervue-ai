@@ -46,6 +46,11 @@ what is done, what is open, and the decisions already made, so no chat history i
   without that header MCP replies `-32000 Not Acceptable` even when authorized, which looks like a
   broken server. Its `/interviews/:id/*` routes answer with no credentials at all (404 for an unknown
   id, not 401): that is bug #26, confirmed here rather than only read from the source.
+- The **whole compose stack** came up on this machine: `postgres`, `redis`, `backend`, `ai-service`,
+  `hr-dashboard`, `candidate-portal`. Ports answer as documented — `/api/health` 200 on 3000, dashboard
+  3002 (307 to `/sign-in` when signed out, as intended), candidate portal 3003 (`Your interview ·
+  Intervue AI`), ai-service `/health` on 3100. Only `marketing` was left out (it runs under `pnpm dev`,
+  not compose).
 
 ## Product decisions already made
 
