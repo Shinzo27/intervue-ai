@@ -238,7 +238,9 @@ export class ApplicationService {
           include: {
             criterionScores: {
               include: {
-                rubricCriterionVersion: { select: { name: true, maxScore: true } },
+                rubricCriterionVersion: {
+                  select: { name: true, maxScore: true },
+                },
               },
             },
           },
@@ -338,7 +340,10 @@ export class ApplicationService {
       };
     });
 
-    const totalScore = application.scores.reduce((s, r) => s + r.overallScore, 0);
+    const totalScore = application.scores.reduce(
+      (s, r) => s + r.overallScore,
+      0,
+    );
     const maxScore = application.scores.reduce((s, r) => s + r.maxScore, 0);
 
     return {
@@ -389,7 +394,8 @@ export class ApplicationService {
       totals: {
         totalScore,
         maxScore,
-        percentage: maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0,
+        percentage:
+          maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0,
       },
     };
   }

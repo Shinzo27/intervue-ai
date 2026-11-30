@@ -69,9 +69,15 @@ describe('Internal API (e2e)', () => {
   let interviewId: string;
 
   const post = (url: string, body?: object) =>
-    request(app.getHttpServer()).post(url).set(auth).send(body ?? {});
+    request(app.getHttpServer())
+      .post(url)
+      .set(auth)
+      .send(body ?? {});
   const patch = (url: string, body?: object) =>
-    request(app.getHttpServer()).patch(url).set(auth).send(body ?? {});
+    request(app.getHttpServer())
+      .patch(url)
+      .set(auth)
+      .send(body ?? {});
   const get = (url: string) => request(app.getHttpServer()).get(url).set(auth);
 
   beforeAll(async () => {
@@ -183,7 +189,11 @@ describe('Internal API (e2e)', () => {
       data: { pipelineId: pipelineB.id, version: 1 },
     });
     const stageVersionB = await prisma.pipelineStageVersion.create({
-      data: { pipelineVersionId: pipelineVersionB.id, name: 'Foreign Stage', order: 1 },
+      data: {
+        pipelineVersionId: pipelineVersionB.id,
+        name: 'Foreign Stage',
+        order: 1,
+      },
     });
     const foreignQuestion = await prisma.questionVersion.create({
       data: {
@@ -199,7 +209,11 @@ describe('Internal API (e2e)', () => {
     });
 
     const stageA = await prisma.pipelineStageVersion.create({
-      data: { pipelineVersionId: pipelineVersion.id, name: 'Technical', order: 1 },
+      data: {
+        pipelineVersionId: pipelineVersion.id,
+        name: 'Technical',
+        order: 1,
+      },
     });
     const stageB = await prisma.pipelineStageVersion.create({
       data: {
@@ -353,9 +367,7 @@ describe('Internal API (e2e)', () => {
 
   it('runs the full happy path: state → message → answers → evaluations → scores → decision → audit', async () => {
     // ---- 1. interview state exposes stage 1 / question 1 with rubric
-    const state1 = await get(
-      `/api/internal/interviews/${interviewId}/state`,
-    );
+    const state1 = await get(`/api/internal/interviews/${interviewId}/state`);
     expect(state1.status).toBe(200);
     expect(state1.body.interview.status).toBe('IN_PROGRESS');
     expect(state1.body.candidate.email).toContain('@internal.test');
@@ -425,10 +437,13 @@ describe('Internal API (e2e)', () => {
     expect(transcript1.body.messages[0].role).toBe('ASSISTANT');
 
     // ---- 3. answer Q1 (dup-submit rejected first)
-    const dupRes = await post(`/api/internal/interviews/${interviewId}/answers`, {
-      questionId: seeded.questionVersionIds[0],
-      content: CONTENT_BY_INDEX[0],
-    });
+    const dupRes = await post(
+      `/api/internal/interviews/${interviewId}/answers`,
+      {
+        questionId: seeded.questionVersionIds[0],
+        content: CONTENT_BY_INDEX[0],
+      },
+    );
     // first submission goes through...
     expect(dupRes.status).toBe(201);
 
@@ -443,14 +458,12 @@ describe('Internal API (e2e)', () => {
     expect(dupRes2.body.message).toMatch(/already/i);
 
     // answers type must be TRANSCRIPT
-    const answerRow = await app
-      .get(PrismaService)
-      .answer.findFirst({
-        where: {
-          interviewSessionId: interviewId,
-          questionVersionId: seeded.questionVersionIds[0],
-        },
-      });
+    const answerRow = await app.get(PrismaService).answer.findFirst({
+      where: {
+        interviewSessionId: interviewId,
+        questionVersionId: seeded.questionVersionIds[0],
+      },
+    });
     if (!answerRow) {
       throw new Error('Q1 answer row not found after submission');
     }
@@ -491,7 +504,9 @@ describe('Internal API (e2e)', () => {
       {
         score: expectedOverall,
         reasoning: 'solid fundamentals',
-        result: { criteria: [{ id: seeded.criterionVersionIds[0], score: c1 }] },
+        result: {
+          criteria: [{ id: seeded.criterionVersionIds[0], score: c1 }],
+        },
       },
     );
     expect(completeRes.status).toBe(200);
@@ -585,14 +600,22 @@ describe('Internal API (e2e)', () => {
     expect(summary.body.questionCount).toBe(1);
 
     // ---- 7b. answer scoring context (source of truth for the LLM prompt)
-    const answerCtx = await get(`/api/internal/answers/${answerRow.id}/context`);
+    const answerCtx = await get(
+      `/api/internal/answers/${answerRow.id}/context`,
+    );
     expect(answerCtx.status).toBe(200);
     expect(answerCtx.body.answer.id).toBe(answerRow.id);
-    expect(answerCtx.body.questionVersion.id).toBe(seeded.questionVersionIds[0]);
+    expect(answerCtx.body.questionVersion.id).toBe(
+      seeded.questionVersionIds[0],
+    );
     expect(answerCtx.body.rubricCriteria.length).toBe(2);
-    expect(answerCtx.body.application.organizationId).toBe(seeded.organizationId);
+    expect(answerCtx.body.application.organizationId).toBe(
+      seeded.organizationId,
+    );
 
-    const badAnswerCtx = await get('/api/internal/answers/00000000-0000-4000-8000-999999999999/context');
+    const badAnswerCtx = await get(
+      '/api/internal/answers/00000000-0000-4000-8000-999999999999/context',
+    );
     expect(badAnswerCtx.status).toBe(404);
 
     // ---- 7c. application score rows for decision generation
@@ -721,7 +744,9 @@ describe('Internal API (e2e)', () => {
     const roles = res.body.messages.map((m: { role: string }) => m.role);
     expect(roles[0]).toBe('ASSISTANT');
     // createdAt ascending
-    const times = res.body.messages.map((m: { createdAt: string }) => m.createdAt);
+    const times = res.body.messages.map(
+      (m: { createdAt: string }) => m.createdAt,
+    );
     const sorted = [...times].sort();
     expect(times).toEqual(sorted);
   });

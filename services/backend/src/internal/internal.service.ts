@@ -332,9 +332,7 @@ export class InternalService {
       select: { id: true },
     });
     if (!owned) {
-      throw new NotFoundException(
-        'Question does not belong to this interview',
-      );
+      throw new NotFoundException('Question does not belong to this interview');
     }
 
     return {
@@ -788,17 +786,27 @@ export class InternalService {
               select: {
                 id: true,
                 organizationId: true,
-                candidate: { select: { id: true, firstName: true, lastName: true } },
+                candidate: {
+                  select: { id: true, firstName: true, lastName: true },
+                },
               },
             },
           },
         },
         questionVersion: {
           include: {
-            options: { orderBy: { order: 'asc' }, select: { id: true, text: true, order: true } },
+            options: {
+              orderBy: { order: 'asc' },
+              select: { id: true, text: true, order: true },
+            },
             rubricCriteria: {
               orderBy: { name: 'asc' },
-              select: { id: true, name: true, description: true, maxScore: true },
+              select: {
+                id: true,
+                name: true,
+                description: true,
+                maxScore: true,
+              },
             },
           },
         },
@@ -855,7 +863,9 @@ export class InternalService {
 
     return this.prisma.score.findMany({
       where: { applicationId },
-      include: { criterionScores: { include: { rubricCriterionVersion: true } } },
+      include: {
+        criterionScores: { include: { rubricCriterionVersion: true } },
+      },
       orderBy: { createdAt: 'asc' },
     });
   }

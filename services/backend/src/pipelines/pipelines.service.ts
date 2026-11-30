@@ -167,7 +167,9 @@ export class PipelinesService {
       where: { pipelineId: pipeline.id },
       orderBy: { version: 'desc' },
       include: {
-        stages: { select: { id: true, _count: { select: { questions: true } } } },
+        stages: {
+          select: { id: true, _count: { select: { questions: true } } },
+        },
         _count: { select: { jobPostings: true } },
       },
     });

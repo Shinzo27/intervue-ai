@@ -43,7 +43,8 @@ export class InterviewNotificationsService {
       await this.completionQueue.addCompletionJob({
         interviewId,
         applicationId,
-        candidateName: `${application.candidate.firstName} ${application.candidate.lastName}`.trim(),
+        candidateName:
+          `${application.candidate.firstName} ${application.candidate.lastName}`.trim(),
         jobTitle: application.jobPosting.title,
         recruiterEmail: application.jobPosting.createdBy?.email ?? null,
         totalScore: scored

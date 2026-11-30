@@ -20,7 +20,9 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   app.enableCors({
-    origin: (configService.get<string>('FRONTEND_URL') ?? 'http://localhost:3001')
+    origin: (
+      configService.get<string>('FRONTEND_URL') ?? 'http://localhost:3001'
+    )
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean),

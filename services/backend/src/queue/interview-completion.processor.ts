@@ -30,7 +30,8 @@ export class InterviewCompletionProcessor extends WorkerHost {
         ? `\nScore: ${data.totalScore}/${data.maxScore}`
         : '\nScore: not yet computed (scoring may still be running)';
 
-    const dashboardUrl = process.env.RECRUITER_DASHBOARD_URL ?? 'http://localhost:3002';
+    const dashboardUrl =
+      process.env.RECRUITER_DASHBOARD_URL ?? 'http://localhost:3002';
 
     await this.transport.send({
       to: data.recruiterEmail,

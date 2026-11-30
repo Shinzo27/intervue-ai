@@ -63,13 +63,19 @@ function buildService(overrides: Overrides = {}) {
     decision: {
       findUnique: jest.fn(async () =>
         decisionExists
-          ? { id: 'decision-1', applicationId: 'app-1', outcome: decisionOutcome }
+          ? {
+              id: 'decision-1',
+              applicationId: 'app-1',
+              outcome: decisionOutcome,
+            }
           : null,
       ),
       create: calls.decisionCreate,
     },
     score: { findMany: jest.fn(async () => []) },
-    $transaction: jest.fn(async (cb: (t: typeof tx) => Promise<unknown>) => cb(tx)),
+    $transaction: jest.fn(async (cb: (t: typeof tx) => Promise<unknown>) =>
+      cb(tx),
+    ),
   } as unknown as PrismaService;
 
   return {
@@ -77,9 +83,9 @@ function buildService(overrides: Overrides = {}) {
       prisma,
       // Notification is a post-commit side effect; override tests do not
       // exercise it, so a no-op double keeps the unit under test focused.
-      { notifyCompletion: jest.fn(async () => undefined) } as unknown as ConstructorParameters<
-        typeof InterviewsService
-      >[1],
+      {
+        notifyCompletion: jest.fn(async () => undefined),
+      } as unknown as ConstructorParameters<typeof InterviewsService>[1],
     ),
     calls,
     prisma,
@@ -95,7 +101,9 @@ describe('InterviewsService.overrideDecision', () => {
       'user-1',
       { newOutcome: 'PASS', reason: 'Strong production experience' } as never,
       ORG,
-    )) as { override: { previousOutcome: string; newOutcome: string; reason: string } };
+    )) as {
+      override: { previousOutcome: string; newOutcome: string; reason: string };
+    };
 
     expect(calls.decisionOverrideCreate).toHaveBeenCalledTimes(1);
     // §44: the OLD outcome must be recorded, not discarded.
@@ -116,8 +124,8 @@ describe('InterviewsService.overrideDecision', () => {
 
     expect(calls.decisionUpdate).toHaveBeenCalledTimes(1);
     expect(
-      (calls.decisionUpdate.mock.calls[0][0] as { data: { outcome: string } }).data
-        .outcome,
+      (calls.decisionUpdate.mock.calls[0][0] as { data: { outcome: string } })
+        .data.outcome,
     ).toBe('PASS');
   });
 
@@ -132,7 +140,12 @@ describe('InterviewsService.overrideDecision', () => {
     );
 
     const audited = calls.auditLogCreate.mock.calls[0][0] as {
-      data: { actorType: string; actorId: string; action: string; metadata: Record<string, unknown> };
+      data: {
+        actorType: string;
+        actorId: string;
+        action: string;
+        metadata: Record<string, unknown>;
+      };
     };
 
     // §64 rule 3: AI actions must be distinguishable from human actions forever.
@@ -191,7 +204,10 @@ describe('InterviewsService.overrideDecision', () => {
   });
 
   it('allows an override within the caller own organization', async () => {
-    const { service, calls } = buildService({ interviewOrg: ORG, decisionOutcome: 'FAIL' });
+    const { service, calls } = buildService({
+      interviewOrg: ORG,
+      decisionOutcome: 'FAIL',
+    });
 
     await service.overrideDecision(
       'interview-1',
@@ -209,7 +225,12 @@ describe('InterviewsService.createDecision tenant boundary', () => {
     const { service, calls } = buildService({ interviewOrg: OTHER_ORG });
 
     await expect(
-      service.createDecision('interview-1', { outcome: 'PASS' } as never, ORG, 'user-1'),
+      service.createDecision(
+        'interview-1',
+        { outcome: 'PASS' } as never,
+        ORG,
+        'user-1',
+      ),
     ).rejects.toBeInstanceOf(NotFoundException);
 
     expect(calls.decisionCreate).not.toHaveBeenCalled();
@@ -221,22 +242,36 @@ describe('InterviewsService.createDecision tenant boundary', () => {
       decisionExists: false,
     });
     // createDecision requires at least one score row.
-    (service as unknown as { prisma: { score: { findMany: jest.Mock } } }).prisma.score.findMany = jest.fn(
-      async () => [{ overallScore: 8, maxScore: 10 }],
-    );
+    (
+      service as unknown as { prisma: { score: { findMany: jest.Mock } } }
+    ).prisma.score.findMany = jest.fn(async () => [
+      { overallScore: 8, maxScore: 10 },
+    ]);
 
-    await service.createDecision('interview-1', { outcome: 'PASS' } as never, ORG, 'user-1');
+    await service.createDecision(
+      'interview-1',
+      { outcome: 'PASS' } as never,
+      ORG,
+      'user-1',
+    );
 
     expect(calls.decisionCreate).toHaveBeenCalledTimes(1);
   });
 
   it('moves the application to DECIDED and audits the human decision (bug list #9, #10)', async () => {
     const { service, calls } = buildService({ decisionExists: false });
-    (service as unknown as { prisma: { score: { findMany: jest.Mock } } }).prisma.score.findMany = jest.fn(
-      async () => [{ overallScore: 8, maxScore: 10 }],
-    );
+    (
+      service as unknown as { prisma: { score: { findMany: jest.Mock } } }
+    ).prisma.score.findMany = jest.fn(async () => [
+      { overallScore: 8, maxScore: 10 },
+    ]);
 
-    await service.createDecision('interview-1', { outcome: 'FAIL' } as never, ORG, 'user-1');
+    await service.createDecision(
+      'interview-1',
+      { outcome: 'FAIL' } as never,
+      ORG,
+      'user-1',
+    );
 
     expect(calls.applicationUpdate).toHaveBeenCalledWith({
       where: { id: 'app-1' },

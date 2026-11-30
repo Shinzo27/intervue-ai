@@ -78,6 +78,8 @@ export function createNotificationTransport(
 }
 
 /** Where candidates open their interview (used to build links). */
-export function candidatePortalUrl(env: NodeJS.ProcessEnv = process.env): string {
+export function candidatePortalUrl(
+  env: NodeJS.ProcessEnv = process.env,
+): string {
   return env.CANDIDATE_PORTAL_URL ?? 'http://localhost:3003';
 }

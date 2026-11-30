@@ -860,7 +860,9 @@ export class InterviewsService {
         where: { interviewSessionId: interviewId },
         select: {
           status: true,
-          pipelineStageVersion: { select: { _count: { select: { questions: true } } } },
+          pipelineStageVersion: {
+            select: { _count: { select: { questions: true } } },
+          },
         },
       }),
       this.prisma.answer.count({ where: { interviewSessionId: interviewId } }),
