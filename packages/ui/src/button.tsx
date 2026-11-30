@@ -18,11 +18,12 @@ export const buttonVariants = cva(
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-8 rounded-md px-3 text-[13px] [&_svg]:size-3.5",
-        md: "h-9 rounded-md px-4 text-sm [&_svg]:size-4",
+        // On touch screens an invisible ::after extends the hit area to 44px without changing layout.
+        sm: "h-8 rounded-md px-3 text-[13px] [&_svg]:size-3.5 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']",
+        md: "h-9 rounded-md px-4 text-sm [&_svg]:size-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']",
         lg: "h-11 rounded-md px-5 text-[15px] [&_svg]:size-[18px]",
-        icon: "size-9 rounded-md [&_svg]:size-4",
-        "icon-sm": "size-8 rounded-md [&_svg]:size-4",
+        icon: "size-9 rounded-md [&_svg]:size-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']",
+        "icon-sm": "size-8 rounded-md [&_svg]:size-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-['']",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },
