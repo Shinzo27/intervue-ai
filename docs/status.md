@@ -13,6 +13,9 @@ what is done, what is open, and the decisions already made, so no chat history i
 - **Checks last run green (2026-12-02):** backend lint 0 problems; backend unit tests 17 suites /
   103 tests; backend e2e 6/6; ai-service tests 77; Postman API collection 56/56; interviewer e2e
   script all pass; dashboard, portal, marketing and `@repo/ui` lint clean.
+- **Voice interviews: day 1 of 4 done** (2026-12-02). Speech providers and the transcribe/speak routes
+  are in `services/ai-service/src/speech/`; the candidate-portal and backend halves are days 2–3.
+  Details and the verification in [voice-interviews-plan.md](voice-interviews-plan.md).
 - **Docs written:** [api.md](api.md), [architecture.md](architecture.md), [database.md](database.md),
   [walkthrough.md](walkthrough.md), [voice-interviews-plan.md](voice-interviews-plan.md).
   [master-note.md](master-note.md) is historical design intent; §73's "remaining work" is built.
@@ -48,7 +51,10 @@ All eight open bugs (#24–#31) were fixed, each in its own commit, and checked 
 
 ## Next work, in suggested order
 
-1. **Voice interviews**, following the 4-day schedule in [voice-interviews-plan.md](voice-interviews-plan.md).
+1. **Voice interviews — day 2**: `JobPosting.interviewMode` (`TEXT | VOICE | CHOICE`, migration), accept
+   `TRANSCRIPT` answers, audit events, and the dashboard job form + "Spoken" badge. Day 1 (speech
+   providers, `/transcribe`, `/speak`, fake provider, 25 tests) is done; schedule in
+   [voice-interviews-plan.md](voice-interviews-plan.md).
 2. Gaps listed in [walkthrough.md](walkthrough.md) §7 (per-organization settings, file storage, faster image builds).
 3. Optional: give the three reserved statuses behaviour (`ARCHIVED` for superseded pipeline versions,
    `ABANDONED` for timed-out interviews, `SKIPPED` for skipped stages), or drop them with a migration.

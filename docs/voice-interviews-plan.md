@@ -1,7 +1,7 @@
 # Voice interviews: plan
 
-_Status (2026-11-30): planned, not started._ The marketing pricing page sells a **Screening + Voice** plan
-with "voice-based interviews". The product doesn't have them yet. This plan adds them.
+_Status (2026-12-02): **day 1 done**, days 2–4 open._ The marketing pricing page sells a **Screening +
+Voice** plan with "voice-based interviews". The product doesn't have them yet. This plan adds them.
 
 ## What we're building
 
@@ -74,11 +74,44 @@ candidate-portal                       ai-service                         backen
 Keep the **Screening + Voice** plan, but its copy must match what ships: "turn-based voice interviews with
 transcripts; candidates can always type". Until it ships, voice is marked "Coming soon".
 
+## Day 1 — done (2026-12-02)
+
+`services/ai-service/src/speech/`:
+
+- `provider.ts` — `SpeechProvider` contract (`transcribe`, `synthesize`), the MIME allowlist and the
+  offline `fake` adapter: a **deterministic transcript** keyed by a hash of the audio, and a hand-written
+  **16-bit PCM WAV** tone (no audio dependency). Text that cannot be spoken and empty recordings are
+  refused with a 400 rather than silently producing nothing.
+- `openai-speech-provider.ts` — `gpt-4o-mini-transcribe` + `gpt-4o-mini-tts`; `groq-speech-provider.ts`
+  — `whisper-large-v3-turbo` transcription only, and `synthesize` refuses with 501 instead of pretending.
+- `factory.ts` — `STT_PROVIDER` (`fake|openai|groq`), `TTS_PROVIDER` (`fake|openai`), `TTS_VOICE`, plus
+  per-provider model overrides. A provider that needs a key and has none fails **at boot**
+  (`config/env.ts:assertSpeechConfig`), not on a candidate's first answer.
+- `http.ts` — mounted on the interview router *after* its invite-token middleware, so both routes inherit
+  the chat rule (`X-Interview-Token` must belong to the interview in the path) and additionally require
+  the interview to be `IN_PROGRESS`:
+  - `POST /interviews/:id/transcribe` — multipart field `audio`, 10 MB cap, MIME allowlist.
+    `401` no/unknown token, `403` wrong interview's token, `409` not in progress, `413` too large,
+    `415` not audio, `422`-free JSON `{ ok, transcript: { text, durationMs, provider, model, mime, bytes } }`.
+  - `POST /interviews/:id/speak` — `{ text, voice? }` → audio bytes with `Content-Type`,
+    `Content-Length`, `Cache-Control: no-store` and `X-Speech-Provider`/`X-Speech-Model`. 2000-character
+    cap; a provider rate limit passes through as `429`, an unsupported capability as `501`.
+
+**Verified on the live stack** (fake provider, no keys): a real 2.5 s webm/opus file (`ffmpeg`, 14,781
+bytes) posted to `/transcribe` returned a transcript with `bytes: 14781`; `/speak` returned
+`audio/wav`, 71,724 bytes, which `ffprobe` decodes as `pcm_s16le, mono, 16 kHz, 2.24 s`. No token → 401,
+unknown token → 401, a text file → 415. Tests: 25 new cases, ai-service suite **102/102** (was 77).
+
+Deliberate additions to the plan: one dependency (`multer`, for multipart), and the size/MIME/in-progress
+guards landed here rather than on day 4, because a route that decodes audio with no ceiling is the kind of
+thing that should never exist for a day. Duration caps, per-interview rate limits and spend logging stay
+on day 4, where the plan puts them.
+
 ## Schedule (4 days)
 
 | Day | Goal | Done when |
 |---|---|---|
-| 1 | Speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
+| 1 | ✅ **done** — speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
 | 2 | Backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
 | 3 | Portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) |
 | 4 | Hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |

@@ -202,11 +202,15 @@ candidate portal reaches the interviewer routes through its own same-origin prox
 | POST | `/interviews/:id/start` | `X-Interview-Token` | Opening turn. Idempotent: re-asks the current question if the conversation already exists. |
 | POST | `/interviews/:id/chat` | `X-Interview-Token` | One candidate turn (`{ content }`), JSON reply. |
 | POST | `/interviews/:id/chat/stream` | `X-Interview-Token` | Same turn as SSE: `start` → `delta` → `done` (or `error`). |
+| POST | `/interviews/:id/transcribe` | `X-Interview-Token` | Voice answer: `multipart/form-data` field `audio` (webm, ogg, mp4/m4a, mp3, wav; 10 MB cap) → `{ ok, transcript: { text, durationMs, provider, model, mime, bytes } }`. `409` unless the interview is `IN_PROGRESS`, `413` too large, `415` not audio. Nothing is stored. |
+| POST | `/interviews/:id/speak` | `X-Interview-Token` | Voice question: `{ text (≤2000 chars), voice? }` → audio bytes (`Content-Type`, `Content-Length`, `X-Speech-Provider`); `409` unless in progress, `501` when the configured provider cannot speak, `429` passes through. |
 | POST | `/mcp` | `Bearer <MCP_HTTP_TOKEN>` (open if unset) | MCP Streamable HTTP endpoint, stateless. 12 tools; see [ai.md](ai.md). |
 | GET | `/mcp` | `Bearer <MCP_HTTP_TOKEN>` | Returns 405 (stateless mode). |
 
 The interviewer routes are mounted before the MCP bearer check and take the candidate's invite token
-in `X-Interview-Token` instead. The ai-service resolves it through
+in `X-Interview-Token` instead. `transcribe` and `speak` are voice-interview routes
+([voice-interviews-plan.md](voice-interviews-plan.md)); with `STT_PROVIDER`/`TTS_PROVIDER` left at
+`fake` they work offline — a deterministic transcript and a real 16 kHz mono WAV. The ai-service resolves it through
 `POST /api/internal/candidate/validate`: no token or an unknown or expired one is 401, a token for a
 different interview is 403, and the interview id in the path grants nothing on its own.
 
