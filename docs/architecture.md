@@ -147,7 +147,7 @@ in `@RequirePermissions`.
 | `candidate:view` | ✓ | ✓ | ✓ | ✓ |
 | `candidate:invite` / `interview:manage` | ✓ | ✓ | ✓ | |
 | `interview:review` | ✓ | ✓ | ✓ | ✓ |
-| `interview:evaluate` | ✓ | ✓ | | ✓ |
+| `interview:evaluate` | ✓ | ✓ | ✓ | ✓ |
 | `decision:override` | ✓ | ✓ | ✓ | |
 | `audit:view` | ✓ | ✓ | ✓ | |
 

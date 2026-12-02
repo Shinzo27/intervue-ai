@@ -21,7 +21,7 @@ export const PERMISSION_MATRIX: { capability: string; roles: Role[] }[] = [
   { capability: "View pipelines and candidates", roles: ["owner", "admin", "recruiter", "interviewer"] },
   { capability: "Invite candidates and run interviews", roles: ["owner", "admin", "recruiter"] },
   { capability: "Open the review screen (scores and AI evaluations)", roles: ["owner", "admin", "recruiter", "interviewer"] },
-  { capability: "Record the first decision", roles: ["owner", "admin", "interviewer"] },
+  { capability: "Record the first decision", roles: ["owner", "admin", "recruiter", "interviewer"] },
   { capability: "Override decisions", roles: ["owner", "admin", "recruiter"] },
   { capability: "View the audit trail", roles: ["owner", "admin", "recruiter"] },
 ];
@@ -32,7 +32,7 @@ export function canManageMembers(role: string | undefined): boolean {
 
 /** `interview:evaluate`: records the first pass/fail decision. */
 export function canRecordDecision(role: string | undefined): boolean {
-  return role === "owner" || role === "admin" || role === "interviewer";
+  return role === "owner" || role === "admin" || role === "recruiter" || role === "interviewer";
 }
 
 /** `decision:override`: replaces a recorded decision. */

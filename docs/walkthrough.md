@@ -38,15 +38,15 @@ by identity. That is what makes "candidates never need an account" safe.
 | `candidate:invite` (add candidates, send interview links) | ✅ | ✅ | ✅ | — |
 | `interview:manage` (create and drive an interview from the staff side) | ✅ | ✅ | ✅ | — |
 | `interview:review` (open the review screen) | ✅ | ✅ | ✅ | ✅ |
-| `interview:evaluate` (record the first decision) | ✅ | ✅ | — | ✅ |
+| `interview:evaluate` (record the first decision) | ✅ | ✅ | ✅ | ✅ |
 | `decision:override` | ✅ | ✅ | ✅ | — |
 | `audit:view` | ✅ | ✅ | ✅ | — |
 
 **Viewing and deciding are separate capabilities.** `GET /applications/:id/review` requires
 `interview:review`, which every role holds, so recruiters can read the scores behind the decisions
-they own. Recording the first decision (`POST /interviews/:id/decision`) still requires
-`interview:evaluate`, and replacing one requires `decision:override`. The dashboard hides the
-decision buttons a role can't use.
+they own. Recording the first decision (`POST /interviews/:id/decision`) requires
+`interview:evaluate`, which every role holds, and replacing one requires `decision:override`
+(owner, admin, recruiter). The dashboard hides the decision buttons a role can't use.
 
 ## 3. Role-by-role walkthrough
 
@@ -72,7 +72,7 @@ Admins manage members, publish, review, override, and read audit.
 5. Reads scores and AI evaluations, then **overrides the AI decision** when it is wrong —
    reason required, previous outcome preserved (§44).
 6. Reads the audit trail to see what the AI did and when.
-7. Opens the review screen (`interview:review`) and overrides decisions, but cannot record the first decision (`interview:evaluate`).
+7. Opens the review screen (`interview:review`), records the first decision (`interview:evaluate`) and overrides decisions (`decision:override`).
 
 ### INTERVIEWER — evaluation-only
 1. Can view pipelines (read-only) and candidates.

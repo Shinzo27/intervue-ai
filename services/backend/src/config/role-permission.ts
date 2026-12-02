@@ -67,10 +67,10 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     Permission.CANDIDATE_INVITE,
     Permission.INTERVIEW_MANAGE,
 
-    // Recruiters own the decision, so they read the scores behind it.
+    // Recruiters own the hiring decision (§44): they read the scores behind
+    // it, record the first decision, and may override one.
     Permission.INTERVIEW_REVIEW,
-
-    // §44: recruiters/admins own the hiring decision, so they may override it.
+    Permission.INTERVIEW_EVALUATE,
     Permission.DECISION_OVERRIDE,
 
     Permission.AUDIT_VIEW,

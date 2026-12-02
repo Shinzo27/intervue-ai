@@ -33,7 +33,7 @@ export enum Permission {
   /**
    * Read an application's review aggregate: answers, scores, every AI
    * evaluation and the decision. Every role can read scores; recording the
-   * first decision still needs INTERVIEW_EVALUATE.
+   * first decision needs INTERVIEW_EVALUATE.
    */
   INTERVIEW_REVIEW = 'interview:review',
 

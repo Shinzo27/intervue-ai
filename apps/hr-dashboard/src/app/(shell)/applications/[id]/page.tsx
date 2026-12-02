@@ -394,8 +394,8 @@ function DecisionCard({ review, onChanged }: { review: Review; onChanged: () => 
           </>
         ) : complete && myRole && !canRecordDecision(myRole) ? (
           <p className="text-sm text-muted-fg">
-            The interview is complete. The AI records a recommendation once every answer is scored, or an interviewer,
-            admin or owner can decide now. You can override the decision after it&apos;s recorded.
+            The interview is complete. The AI records a recommendation once every answer is scored, or a teammate who can
+            decide can record one now.
           </p>
         ) : complete && myRole ? (
           <>

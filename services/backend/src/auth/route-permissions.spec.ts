@@ -91,3 +91,20 @@ describe('interviewer role', () => {
     },
   );
 });
+
+describe('hiring decisions', () => {
+  it('every role can record the first decision', () => {
+    for (const role of Object.values(Role)) {
+      expect(ROLE_PERMISSIONS[role]).toContain(Permission.INTERVIEW_EVALUATE);
+    }
+  });
+
+  it('only owners, admins and recruiters can override one', () => {
+    expect(ROLE_PERMISSIONS[Role.RECRUITER]).toContain(
+      Permission.DECISION_OVERRIDE,
+    );
+    expect(ROLE_PERMISSIONS[Role.INTERVIEWER]).not.toContain(
+      Permission.DECISION_OVERRIDE,
+    );
+  });
+});
