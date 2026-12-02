@@ -16,7 +16,7 @@ Routes that read and write these tables are in [api.md](api.md).
 | Jobs | `JobPosting` | Points at a draft `Pipeline` and, once published, a `PipelineVersion`. |
 | Candidates and applications | `Candidate`, `Application` | `Application` holds the invite token. |
 | Interview runtime | `InterviewSession`, `InterviewStage`, `Answer` | One session per application, one stage row per frozen stage. |
-| Conversation | `Conversation`, `Message`, `ConversationSession` | `Conversation` (per interview) is the one the code uses. `ConversationSession` (per application) is in the schema but no code reads or writes it. |
+| Conversation | `Conversation`, `Message` | One `Conversation` per interview (unique `interviewSessionId`); `Message` rows are its turns. |
 | Evaluation and scores | `AIEvaluation`, `Score`, `CriterionScore` | One `AIEvaluation` per model per answer; one `Score` per application and question. |
 | Decisions | `Decision`, `DecisionOverride` | One decision per application; overrides keep history. |
 | Audit | `AuditLog` | Who did what, typed `USER` / `AI` / `SYSTEM`. |

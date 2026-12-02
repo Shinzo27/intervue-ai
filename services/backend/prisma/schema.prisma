@@ -320,7 +320,6 @@ model Application {
   currentQuestionVersion   QuestionVersion?      @relation("ApplicationCurrentQuestion", fields: [currentQuestionVersionId], references: [id])
   currentStageVersion      PipelineStageVersion? @relation("ApplicationCurrentStage", fields: [currentStageVersionId], references: [id])
   jobPosting               JobPosting            @relation(fields: [jobPostingId], references: [id])
-  conversationSession      ConversationSession?
   decision                 Decision?
   interviewSession         InterviewSession?
   scores                   Score[]
@@ -330,19 +329,6 @@ model Application {
   @@index([inviteToken])
   @@index([currentStageVersionId])
   @@index([currentQuestionVersionId])
-}
-
-model ConversationSession {
-  id            String      @id @default(uuid())
-  applicationId String      @unique
-  startedAt     DateTime    @default(now())
-  completedAt   DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  messages      Message[]
-
-  @@index([applicationId])
 }
 
 model Score {
@@ -506,15 +492,13 @@ model Conversation {
 }
 
 model Message {
-  id                    String               @id @default(uuid())
-  role                  MessageRole
-  content               String
-  createdAt             DateTime             @default(now())
-  conversationId        String
-  conversationSessionId String?
-  metadata              Json?
-  conversation          Conversation         @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  conversationSession   ConversationSession? @relation(fields: [conversationSessionId], references: [id])
+  id             String       @id @default(uuid())
+  role           MessageRole
+  content        String
+  createdAt      DateTime     @default(now())
+  conversationId String
+  metadata       Json?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId, createdAt])
 }
