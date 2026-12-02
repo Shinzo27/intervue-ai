@@ -465,7 +465,8 @@ export class InterviewsService {
           interviewSessionId: interviewId,
           interviewStageId: interview.currentStage!.id,
           questionVersionId: dto.questionId,
-          type: 'TEXT',
+          // A multiple-choice answer is the chosen option; anything else is text.
+          type: question.type === 'MCQ' ? 'OPTION' : 'TEXT',
           content: dto.content,
         },
       });

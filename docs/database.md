@@ -91,7 +91,7 @@ pipeline that was never published and isn't used by a job can be deleted.
 | `ApplicationStatus` | `INVITED`, `STARTED`, `IN_PROGRESS`, `COMPLETED`, `DECIDED` | `Application.status` |
 | `InterviewSessionStatus` | `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, `ABANDONED` | `InterviewSession.status` |
 | `InterviewStageStatus` | `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, `SKIPPED` | `InterviewStage.status` |
-| `AnswerType` | `TEXT`, `OPTION`, `TRANSCRIPT` | `Answer.type` (`TRANSCRIPT` for answers from the AI interviewer) |
+| `AnswerType` | `TEXT`, `OPTION`, `TRANSCRIPT` | `Answer.type`: `TRANSCRIPT` for answers from the AI interviewer; staff-submitted answers are `OPTION` for MCQ questions and `TEXT` otherwise |
 | `MessageRole` | `CANDIDATE`, `ASSISTANT` | `Message.role` |
 | `EvaluationStatus` | `PENDING`, `COMPLETED`, `FAILED` | `AIEvaluation.status` |
 | `DecisionOutcome` | `PASS`, `FAIL` | `Decision.outcome`, `DecisionOverride.previousOutcome` / `newOutcome` |
