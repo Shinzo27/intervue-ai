@@ -9,7 +9,7 @@ what is done, what is open, and the decisions already made, so no chat history i
 - **Frontend redesign: done.** All 4 days of [frontend-redesign-plan.md](frontend-redesign-plan.md)
   are complete and verified (design system in `packages/ui`, dashboard, candidate portal,
   marketing, accessibility and performance passes). Usage guide: [frontend.md](frontend.md).
-- **Bugs: 23 fixed, 7 open (#24–#30).** Details and suggested fixes in [bug-list.md](bug-list.md).
+- **Bugs: 23 fixed, 8 open (#24–#31).** Details and suggested fixes in [bug-list.md](bug-list.md).
 - **Checks last run green:** backend lint 0 problems; backend unit tests 13 suites / 48 tests;
   the Postman API collection 56/56; dashboard and portal lint clean.
 - **Docs written:** [api.md](api.md), [architecture.md](architecture.md), [database.md](database.md),
