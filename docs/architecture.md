@@ -139,22 +139,22 @@ in `@RequirePermissions`.
 
 | Permission | owner | admin | recruiter | interviewer |
 |---|:--:|:--:|:--:|:--:|
-| `organization:manage` | ✓ | | | |
-| `members:manage` | ✓ | ✓ | | |
 | `jobs:create` / `update` / `publish` / `view` | ✓ | ✓ | ✓ | |
 | `jobs:delete` | ✓ | ✓ | | |
 | `pipeline:create` / `update` | ✓ | ✓ | ✓ | |
 | `pipeline:delete` | ✓ | ✓ | | |
 | `pipeline:view` | ✓ | ✓ | ✓ | ✓ |
 | `candidate:view` | ✓ | ✓ | ✓ | ✓ |
+| `candidate:invite` / `interview:manage` | ✓ | ✓ | ✓ | |
 | `interview:review` | ✓ | ✓ | ✓ | ✓ |
 | `interview:evaluate` | ✓ | ✓ | | ✓ |
 | `decision:override` | ✓ | ✓ | ✓ | |
 | `audit:view` | ✓ | ✓ | ✓ | |
 
 `jobs:close` exists in the enum but no role holds it and no route uses it.
-`organization:manage`, `members:manage` and `candidate:view` are granted but no backend route
-checks them.
+Managing the organization (owner) and its members and invitations (owner, admin) is not in this
+matrix: those are Better Auth's `/api/auth/organization/*` endpoints, gated by the roles in
+`services/backend/src/auth/permissions.ts`.
 
 ### Candidate
 

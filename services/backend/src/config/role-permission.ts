@@ -3,9 +3,6 @@ import { Role } from '../auth/enums/roles.enum';
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   [Role.OWNER]: [
-    Permission.ORGANIZATION_MANAGE,
-    Permission.MEMBERS_MANAGE,
-
     Permission.JOBS_CREATE,
     Permission.JOBS_UPDATE,
     Permission.JOBS_DELETE,
@@ -31,8 +28,6 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   ],
 
   [Role.ADMIN]: [
-    Permission.MEMBERS_MANAGE,
-
     Permission.JOBS_CREATE,
     Permission.JOBS_UPDATE,
     Permission.JOBS_DELETE,

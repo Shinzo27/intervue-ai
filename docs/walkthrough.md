@@ -27,8 +27,8 @@ by identity. That is what makes "candidates never need an account" safe.
 
 | Capability | OWNER | ADMIN | RECRUITER | INTERVIEWER |
 |---|:--:|:--:|:--:|:--:|
-| `organization:manage` | ✅ | — | — | — |
-| `members:manage` | ✅ | ✅ | — | — |
+| Manage the organization (Better Auth) | ✅ | — | — | — |
+| Manage members and invitations (Better Auth) | ✅ | ✅ | — | — |
 | `jobs:view` / `create` / `update` / `publish` | ✅ | ✅ | ✅ | — |
 | `jobs:delete` | ✅ | ✅ | — | — |
 | `pipeline:view` | ✅ | ✅ | ✅ | ✅ |
@@ -52,14 +52,14 @@ decision buttons a role can't use.
 
 ### OWNER — everything, plus org lifecycle
 1. Signs up / signs in (Better Auth, email + password) → creates an organization.
-2. Manages members and invitations (`members:manage`) — invite a recruiter or interviewer,
+2. Manages members and invitations (Better Auth organization roles) — invite a recruiter or interviewer,
    change their role, remove them.
 3. Builds pipelines, publishes versions, publishes jobs, invites candidates.
 4. Reviews any application, overrides any decision, reads the full audit trail.
 5. Can delete pipelines and jobs (`jobs:delete`, `pipeline:delete`).
 
 ### ADMIN — same operational surface, without org deletion rights
-Everything OWNER does except `organization:manage` (rename/delete the organization itself).
+Everything OWNER does except managing the organization itself (rename/delete it).
 Admins manage members, publish, review, override, and read audit.
 
 ### RECRUITER — the hiring loop

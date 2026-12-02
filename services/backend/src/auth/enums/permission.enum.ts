@@ -1,8 +1,11 @@
+/**
+ * Capabilities checked by PermissionsGuard on the app's own routes.
+ *
+ * Managing the organization, its members and invitations is not here: those
+ * are Better Auth's /api/auth/organization/* endpoints, gated by the roles in
+ * auth/permissions.ts.
+ */
 export enum Permission {
-  ORGANIZATION_MANAGE = 'organization:manage',
-
-  MEMBERS_MANAGE = 'members:manage',
-
   JOBS_CREATE = 'jobs:create',
   JOBS_UPDATE = 'jobs:update',
   JOBS_DELETE = 'jobs:delete',
