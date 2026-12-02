@@ -2,7 +2,7 @@
 
 > **Purpose:** This document is the single project-level reference for Intervue AI: completed work, current architecture, database/runtime flow, Sprint 5 AI/MCP direction, and planned features through the end of the project.
 >
-> **Status:** Active development. Sprint 2 is complete. Sprint 3 and Sprint 4 backend work are implemented. Sprint 5 runtime/database foundation is working; AI + MCP implementation is the current focus.
+> **Status:** Historical design reference. Sections 32–73 describe intent at the time of writing; for the current state see [status.md](status.md), and for the AI layer as built see [ai.md](ai.md).
 
 ---
 
@@ -2672,6 +2672,11 @@ That is the target system.
 ---
 
 # 73. Current Position
+
+> **Historical (superseded).** This section records the plan at the time it was written. Everything listed
+> below as remaining is now built: the MCP server with its 12 tools (Pipeline, Scoring and Action),
+> the conversational interviewer, two-model scoring and AI decisions. See [ai.md](ai.md) for the
+> current AI layer and [status.md](status.md) for where the project stands today.
 
 **We are NOT finished with Sprint 5.**
 
