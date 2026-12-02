@@ -2545,92 +2545,19 @@
           ]
         },
         {
-          "name": "Candidate Entry By Token",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/candidates/entry?token={{candidateToken}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "candidates",
-                "entry?token={{candidateToken}}"
-              ]
-            },
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const statuses = [200];",
-                  "pm.test('JSON body', () => { pm.response.to.have.jsonBody(); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Candidate Entry Start (mark STARTED)",
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/candidates/entry/start",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "candidates",
-                "entry",
-                "start"
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"token\": \"{{candidateToken}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const statuses = [200, 201];"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Expired / Invalid Token - Expected 401",
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/candidates/entry?token=invalid-token-value",
+              "raw": "{{baseUrl}}/api/interviews/access/invalid-token-value",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "candidates",
-                "entry?token=invalid-token-value"
+                "interviews",
+                "access",
+                "invalid-token-value"
               ]
             },
             "header": []

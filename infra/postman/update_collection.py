@@ -149,19 +149,8 @@ f11 = folder(
             ],
         ),
         item(
-            "Candidate Entry By Token",
-            req("GET", "/api/candidates/entry?token={{candidateToken}}"),
-            statuses=(200,),
-            script_lines=JSON_OK,
-        ),
-        item(
-            "Candidate Entry Start (mark STARTED)",
-            req("POST", "/api/candidates/entry/start", json_body={"token": "{{candidateToken}}"}),
-            statuses=(200, 201),
-        ),
-        item(
             "Expired / Invalid Token - Expected 401",
-            req("GET", "/api/candidates/entry?token=invalid-token-value"),
+            req("GET", "/api/interviews/access/invalid-token-value"),
             statuses=(401, 404),
         ),
     ],

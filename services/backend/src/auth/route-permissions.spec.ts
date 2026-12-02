@@ -26,18 +26,12 @@ import { Role } from './enums/roles.enum';
 
 const GUARDS_METADATA = '__guards__';
 
-/** Candidate-token routes, not staff routes. Dead code removed by bug #28. */
-const CANDIDATE_TOKEN_ROUTES = ['getEntry', 'startApplication'];
-
 type Controller = { prototype: object; name: string };
 
 /** Route handlers of a controller: methods that carry a route path. */
 function routes(controller: Controller): [string, object][] {
   return Object.getOwnPropertyNames(controller.prototype)
-    .filter(
-      (name) =>
-        name !== 'constructor' && !CANDIDATE_TOKEN_ROUTES.includes(name),
-    )
+    .filter((name) => name !== 'constructor')
     .map(
       (name) =>
         [

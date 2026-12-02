@@ -116,12 +116,6 @@ Draft stages only. Published versions are not edited through these routes.
 | POST | `/api/candidates` | Session + permission | `candidate:invite` | Create a candidate. |
 | GET | `/api/candidates` | Session + permission | `candidate:view` | List candidates. |
 | GET | `/api/candidates/:id` | Session + permission | `candidate:view` | Get one candidate. |
-| GET | `/api/candidates/entry` | Token Bearer (see note) | — | Candidate entry view: application, candidate, job, frozen stage names. |
-| POST | `/api/candidates/entry/start` | Token Bearer (see note) | — | Mark the application as started. |
-
-Note: the two `entry` routes are not marked `@Public()`, so the global session guard runs before
-`CandidateTokenGuard`. A candidate without a session cannot reach them. The portal uses
-`/api/interviews/access/:token` instead.
 
 ### Applications — `ApplicationController`
 
@@ -149,12 +143,6 @@ All routes run `PermissionsGuard`; only the decision routes declare a permission
 | GET | `/api/interviews/:interviewId/conversation` | Session + permission | `interview:review` | Full conversation with messages. |
 | POST | `/api/interviews/:interviewId/decision` | Session + permission | `interview:evaluate` | Record the first decision from persisted scores (`{ outcome: PASS \| FAIL }`). |
 | POST | `/api/interviews/:interviewId/decision/override` | Session + permission | `decision:override` | Replace the decision; writes a `DecisionOverride` row and an audit event. |
-
-### Interviews (legacy) — `InterviewController`
-
-| Method | Path | Auth | Permission | Purpose |
-|---|---|---|---|---|
-| POST | `/api/interviews/applications/:applicationId` | Session | — | Legacy. Looks up the application in the active organization and returns it; creates nothing. |
 
 ### Interviews (candidate) — `CandidateInterviewController`
 

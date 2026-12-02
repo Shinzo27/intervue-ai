@@ -14,7 +14,6 @@ import { QuestionsModule } from './questions/questions.module';
 import { JobPostingsModule } from './job-postings/job-postings.module';
 import { CandidateModule } from './candidate/candidate.module';
 import { ApplicationModule } from './application/application.module';
-import { InterviewModule } from './interview/interview.module';
 import { QueueModule } from './queue/queue.module';
 import { InternalModule } from './internal/internal.module';
 import { AuditModule } from './audit/audit.module';
@@ -105,7 +104,6 @@ import { InterviewsModule } from './interviews/interviews.module';
     JobPostingsModule,
     CandidateModule,
     ApplicationModule,
-    InterviewModule,
     QueueModule,
     InternalModule,
     InterviewsModule,
