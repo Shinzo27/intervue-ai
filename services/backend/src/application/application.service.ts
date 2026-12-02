@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -37,6 +38,10 @@ export class ApplicationService {
 
     if (!jobPosting) {
       throw new NotFoundException('Job posting not found');
+    }
+
+    if (jobPosting.status === 'CLOSED') {
+      throw new ConflictException('This job is closed to new candidates');
     }
 
     const existingApplication = await this.prisma.application.findUnique({

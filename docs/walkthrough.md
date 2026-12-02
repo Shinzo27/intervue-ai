@@ -29,7 +29,7 @@ by identity. That is what makes "candidates never need an account" safe.
 |---|:--:|:--:|:--:|:--:|
 | Manage the organization (Better Auth) | ✅ | — | — | — |
 | Manage members and invitations (Better Auth) | ✅ | ✅ | — | — |
-| `jobs:view` / `create` / `update` / `publish` | ✅ | ✅ | ✅ | — |
+| `jobs:view` / `create` / `update` / `publish` / `close` | ✅ | ✅ | ✅ | — |
 | `jobs:delete` | ✅ | ✅ | — | — |
 | `pipeline:view` | ✅ | ✅ | ✅ | ✅ |
 | `pipeline:create` / `update` | ✅ | ✅ | ✅ | — |

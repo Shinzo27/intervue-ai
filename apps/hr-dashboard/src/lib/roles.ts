@@ -15,7 +15,7 @@ export function roleLabel(role: string): string {
 export const PERMISSION_MATRIX: { capability: string; roles: Role[] }[] = [
   { capability: "Manage the organization", roles: ["owner"] },
   { capability: "Manage members", roles: ["owner", "admin"] },
-  { capability: "Create, edit and publish jobs", roles: ["owner", "admin", "recruiter"] },
+  { capability: "Create, edit, publish and close jobs", roles: ["owner", "admin", "recruiter"] },
   { capability: "Delete jobs and pipelines", roles: ["owner", "admin"] },
   { capability: "Build pipelines", roles: ["owner", "admin", "recruiter"] },
   { capability: "View pipelines and candidates", roles: ["owner", "admin", "recruiter", "interviewer"] },

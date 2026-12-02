@@ -91,4 +91,20 @@ export class JobPostingsController {
 
     return this.jobPostingsService.publish(organizationId, jobPostingId);
   }
+
+  /**
+   * Stop a published job taking new candidates. Candidates already invited
+   * can still finish their interview, and the job stays pinned to its frozen
+   * pipeline version.
+   */
+  @Post(':jobPostingId/close')
+  @RequirePermissions(Permission.JOBS_CLOSE)
+  async close(
+    @Req() request: express.Request,
+    @Param('jobPostingId') jobPostingId: string,
+  ) {
+    const { organizationId } = await getAuthContext(request);
+
+    return this.jobPostingsService.close(organizationId, jobPostingId);
+  }
 }

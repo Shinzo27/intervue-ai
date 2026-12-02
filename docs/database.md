@@ -97,7 +97,7 @@ pipeline that was never published and isn't used by a job can be deleted.
 | `DecisionOutcome` | `PASS`, `FAIL` | `Decision.outcome`, `DecisionOverride.previousOutcome` / `newOutcome` |
 | `AuditActorType` | `USER`, `AI`, `SYSTEM` | `AuditLog.actorType` |
 
-No code currently sets `CLOSED`, `ARCHIVED`, `ABANDONED` or `SKIPPED`.
+`CLOSED` is set by `POST /api/job-postings/:id/close`. No code currently sets `ARCHIVED`, `ABANDONED` or `SKIPPED`.
 
 ## Migrations and the Prisma client
 

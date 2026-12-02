@@ -202,6 +202,29 @@ export class JobPostingsService {
     };
   }
 
+  async close(organizationId: string, jobPostingId: string) {
+    const jobPosting = await this.prisma.jobPosting.findFirst({
+      where: {
+        id: jobPostingId,
+        organizationId,
+      },
+      select: { id: true, status: true },
+    });
+
+    if (!jobPosting) {
+      throw new NotFoundException('Job posting not found');
+    }
+
+    if (jobPosting.status !== 'PUBLISHED') {
+      throw new ConflictException('Only published job postings can be closed');
+    }
+
+    return this.prisma.jobPosting.update({
+      where: { id: jobPosting.id },
+      data: { status: 'CLOSED' },
+    });
+  }
+
   async publish(organizationId: string, jobPostingId: string) {
     const jobPosting = await this.prisma.jobPosting.findFirst({
       where: {

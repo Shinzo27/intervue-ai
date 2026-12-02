@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowRight, Lock, MoreHorizontal, Rocket, Trash2, UserPlus, Users, Workflow } from "lucide-react";
+import { ArrowRight, Ban, Lock, MoreHorizontal, Rocket, Trash2, UserPlus, Users, Workflow } from "lucide-react";
 import { Alert } from "@repo/ui/alert";
 import { Badge } from "@repo/ui/badge";
 import { Button, IconButton } from "@repo/ui/button";
@@ -68,6 +68,7 @@ export default function JobDetailPage() {
   const pipeline = job.pipeline ?? data.pipelines.find((p) => p.id === job.pipelineId) ?? null;
   const isDraft = job.status === "DRAFT";
   const isPublished = job.status === "PUBLISHED";
+  const isClosed = job.status === "CLOSED";
   const count = (...statuses: string[]) => applications.filter((a) => statuses.includes(a.status)).length;
 
   async function publish() {
@@ -77,6 +78,16 @@ export default function JobDetailPage() {
       await refresh();
     } catch (e) {
       toast.error("Couldn't publish", errorMessage(e));
+    }
+  }
+
+  async function closeJob() {
+    try {
+      await apiFetch(`/job-postings/${job.id}/close`, { method: "POST" });
+      toast.success("Job closed", "No new candidates can be invited. Interviews in progress can still finish.");
+      await refresh();
+    } catch (e) {
+      toast.error("Couldn't close the job", errorMessage(e));
     }
   }
 
@@ -129,6 +140,29 @@ export default function JobDetailPage() {
             {isPublished && (
               <InviteCandidateSheet jobId={job.id} jobTitle={job.title} trigger={inviteButton} onInvited={refresh} />
             )}
+            {isPublished && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton aria-label="More actions" variant="secondary">
+                    <MoreHorizontal />
+                  </IconButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <ConfirmDialog
+                    trigger={
+                      <DropdownMenuItem destructive onSelect={(e) => e.preventDefault()}>
+                        <Ban /> Close job
+                      </DropdownMenuItem>
+                    }
+                    title="Close this job?"
+                    description="No new candidates can be invited. Candidates already invited can still finish their interviews, and you can still review and decide on them."
+                    confirmLabel="Close job"
+                    destructive
+                    onConfirm={closeJob}
+                  />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             {isDraft && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -168,6 +202,11 @@ export default function JobDetailPage() {
           }
         >
           The pipeline defines the questions the AI asks and the rubric it scores against.
+        </Alert>
+      )}
+      {isClosed && (
+        <Alert title="Closed to new candidates" className="mb-6">
+          Interviews already in progress can still finish, and every application stays open for review.
         </Alert>
       )}
       {isDraft && pipeline && (

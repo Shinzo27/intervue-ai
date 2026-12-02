@@ -139,7 +139,7 @@ in `@RequirePermissions`.
 
 | Permission | owner | admin | recruiter | interviewer |
 |---|:--:|:--:|:--:|:--:|
-| `jobs:create` / `update` / `publish` / `view` | ✓ | ✓ | ✓ | |
+| `jobs:create` / `update` / `publish` / `close` / `view` | ✓ | ✓ | ✓ | |
 | `jobs:delete` | ✓ | ✓ | | |
 | `pipeline:create` / `update` | ✓ | ✓ | ✓ | |
 | `pipeline:delete` | ✓ | ✓ | | |
@@ -151,7 +151,6 @@ in `@RequirePermissions`.
 | `decision:override` | ✓ | ✓ | ✓ | |
 | `audit:view` | ✓ | ✓ | ✓ | |
 
-`jobs:close` exists in the enum but no role holds it and no route uses it.
 Managing the organization (owner) and its members and invitations (owner, admin) is not in this
 matrix: those are Better Auth's `/api/auth/organization/*` endpoints, gated by the roles in
 `services/backend/src/auth/permissions.ts`.

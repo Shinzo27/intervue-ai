@@ -107,6 +107,7 @@ Draft stages only. Published versions are not edited through these routes.
 | PATCH | `/api/job-postings/:jobPostingId` | Session + permission | `jobs:update` | Update a draft job (409 once published). |
 | DELETE | `/api/job-postings/:jobPostingId` | Session + permission | `jobs:delete` | Delete a draft job (409 once published). |
 | POST | `/api/job-postings/:jobPostingId/publish` | Session + permission | `jobs:publish` | Publish a draft job; freezes its pipeline into a version and pins the job to it. |
+| POST | `/api/job-postings/:jobPostingId/close` | Session + permission | `jobs:close` | Close a published job (`CLOSED`): new invites and applications are refused, interviews in progress can finish. 409 unless `PUBLISHED`. |
 
 ### Candidates — `CandidateController`
 
