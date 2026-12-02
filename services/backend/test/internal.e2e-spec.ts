@@ -9,6 +9,7 @@ import { PrismaModule } from '../src/prisma/prisma.module';
 import { InterviewsModule } from '../src/interviews/interviews.module';
 import { InternalModule } from '../src/internal/internal.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { InterviewsService } from '../src/interviews/interviews.service';
 import { ResponseInterceptor } from '../src/common/interceptors/response/response.interceptor';
 import { HttpExceptionFilter } from '../src/common/filters/http-exception/http-exception.filter';
 
@@ -301,25 +302,26 @@ describe('Internal API (e2e)', () => {
       },
     });
 
-    // Create interview via the public flow so runtime stages exist.
-    // NOTE: public endpoints are wrapped by the global { success, data } envelope.
-    const createRes = await post('/api/interviews', {
-      applicationId: application.id,
-    });
-    expect(createRes.status).toBe(201);
-
-    const interview = createRes.body.data;
+    // Create and start the interview through InterviewsService so the
+    // runtime stages are built by the real code. The staff HTTP routes for
+    // this are session-guarded, and this bootstrap has no Better Auth: the
+    // surface under test is the service-token internal API.
+    const interviews = app.get(InterviewsService);
+    const interview = await interviews.createInterview(
+      application.id,
+      organization.id,
+    );
     interviewId = interview.id;
 
-    // Start it (NOT_STARTED → IN_PROGRESS).
-    const startRes = await post(`/api/interviews/${interviewId}/start`);
-    expect(startRes.status).toBe(201);
+    // NOT_STARTED → IN_PROGRESS.
+    await interviews.startInterview(interviewId, organization.id);
 
-    await post(`/api/interviews/${interviewId}/conversation`);
-    await post(`/api/interviews/${interviewId}/conversation/messages`, {
-      role: 'ASSISTANT',
-      content: 'Explain SQL vs NoSQL databases.',
-    });
+    await interviews.createConversation(interviewId, organization.id);
+    await interviews.createMessage(
+      interviewId,
+      { role: 'ASSISTANT', content: 'Explain SQL vs NoSQL databases.' },
+      organization.id,
+    );
 
     return {
       organizationId: organization.id,
