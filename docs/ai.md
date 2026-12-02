@@ -106,7 +106,7 @@ Phase tags refer to the completion plan. ✅ = implemented.
 | `POST /api/internal/applications/:id/decision` | Persist AI recommendation (+ `DECISION_CREATED` audit, actorType AI) |
 | `POST /api/internal/audit-events` | Append audit event (USER/AI/SYSTEM) |
 | `GET /api/internal/audit/:organizationId` | List audit events (recency) |
-| `POST /api/internal/candidate/validate` | Legacy v0 candidate-token validation |
+| `POST /api/internal/candidate/validate` | Resolve a candidate invite token to its interview (guards the interviewer routes) |
 
 ### Scoring MCP
 
@@ -184,7 +184,7 @@ candidate message
 
 - **The pipeline snapshot is the source of truth.** The prompt embeds the current question inside a `<question>` fence and forbids inventing, splitting or rewording it; when there is no current question the agent wraps up instead of asking anything.
 - The agent never moves a pointer itself — the backend owns progression.
-- Candidate-facing routes: `POST /interviews/:id/chat` and `POST /interviews/:id/chat/stream` (SSE frames `start` → `delta`* → `done`), mounted **before** the MCP bearer guard because the portal is not a tool caller. Phase 9 puts candidate-token verification in front of them.
+- Candidate-facing routes: `POST /interviews/:id/chat` and `POST /interviews/:id/chat/stream` (SSE frames `start` → `delta`* → `done`), mounted **before** the MCP bearer guard because the portal is not a tool caller. Each request carries the candidate's invite token in `X-Interview-Token`; the router resolves it through the backend and refuses it unless it belongs to the interview in the path.
 - **Deterministic fallback:** on LLM failure or empty output the agent asks the snapshot question verbatim and marks the turn `mode: 'fallback'`; the answer is already stored, so scoring can be retried. The interview never dead-ends because of an AI outage.
 - A late message on a completed interview is recorded with `scored: false` and never attached to a question, so an afterthought stays visible to the recruiter without polluting scoring state.
 

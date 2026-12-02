@@ -277,6 +277,7 @@ iv2 = data_of(call("Create Interview B", "POST", "/api/interviews",
 interview_id2 = require_id(iv2.get("id"), "interviewIdB")
 call("Start Interview B", "POST", f"/api/interviews/{interview_id2}/start")
 print(f"     secondInterviewId = {interview_id2} (in-progress, 0 answers)")
+print(f"     secondInviteToken = {inv2_data.get('inviteToken') or (inv2_data.get('application') or {}).get('inviteToken', '')}")
 
 # ------------------------- application C: unscored, used for the decision guard
 

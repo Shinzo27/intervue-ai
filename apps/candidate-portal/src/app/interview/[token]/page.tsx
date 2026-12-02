@@ -69,10 +69,13 @@ function problemFor(status: number): LinkProblem {
   return "connection";
 }
 
-async function postJson<T>(url: string, body?: unknown): Promise<T> {
+/** The interviewer proxies need the invite token: the interview id alone grants nothing. */
+const TOKEN_HEADER = "X-Interview-Token";
+
+async function postJson<T>(url: string, body?: unknown, token?: string): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(token ? { [TOKEN_HEADER]: token } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const json = (await res.json().catch(() => ({}))) as T & { message?: string; error?: { message?: string } };
@@ -193,7 +196,11 @@ export default function InterviewPage() {
         // Token-scoped: the invite link is the credential, not a session.
         await postJson(`/api/backend/interviews/access/${token}/start`);
       }
-      const opened = await postJson<{ result: TurnResult }>(`/api/interview/${access.interviewId}/start`);
+      const opened = await postJson<{ result: TurnResult }>(
+        `/api/interview/${access.interviewId}/start`,
+        undefined,
+        token,
+      );
       setPhase("chat");
       const replyId = push("ai", opened.result.reply);
       finishTurn(opened.result, replyId);
@@ -228,7 +235,7 @@ export default function InterviewPage() {
     try {
       const res = await fetch(`/api/interview/${access.interviewId}/chat/stream`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", [TOKEN_HEADER]: token ?? "" },
         body: JSON.stringify({ content }),
       });
       if (!res.ok || !res.body) throw new Error(`${res.status}`);
@@ -270,7 +277,7 @@ export default function InterviewPage() {
       setBusy(false);
       setStreamingId(null);
     }
-  }, [access, busy, draft, finishTurn, push]);
+  }, [access, busy, draft, finishTurn, push, token]);
 
   if (phase === "loading") {
     return (

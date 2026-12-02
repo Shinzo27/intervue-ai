@@ -27,8 +27,8 @@ export function startHttpTransport(
   });
 
   // Candidate-facing interviewer routes mount BEFORE the MCP bearer guard:
-  // the portal is a different client and is not a tool caller. Phase 9 puts
-  // candidate-token verification in front of these routes.
+  // the portal is a different client and is not a tool caller. The router
+  // checks the candidate's invite token itself.
   if (interviewRouter) {
     app.use(interviewRouter);
   }

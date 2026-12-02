@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 const AI_SERVICE = process.env.AI_SERVICE_URL ?? "http://localhost:3100";
 
 export async function POST(
-  _req: NextRequest,
+  req: NextRequest,
   ctx: { params: Promise<{ id: string }> },
 ): Promise<NextResponse> {
   const { id } = await ctx.params;
@@ -12,7 +12,10 @@ export async function POST(
   try {
     const res = await fetch(`${AI_SERVICE}/interviews/${id}/start`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Interview-Token": req.headers.get("x-interview-token") ?? "",
+      },
       cache: "no-store",
     });
     const text = await res.text();

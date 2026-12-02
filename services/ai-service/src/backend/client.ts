@@ -151,6 +151,18 @@ export class BackendClient {
 
   // ------------------------------------------------------------ typed API
 
+  /**
+   * Resolve a candidate invite token. Throws BackendError 401 for an unknown
+   * or expired token.
+   */
+  validateCandidateToken(token: string, traceId?: string) {
+    return this.request<{ applicationId: string; interviewId: string | null }>(
+      'POST',
+      '/candidate/validate',
+      { body: { token }, traceId },
+    );
+  }
+
   getInterviewState(interviewId: string, traceId?: string) {
     return this.request<InterviewState>(
       'GET',

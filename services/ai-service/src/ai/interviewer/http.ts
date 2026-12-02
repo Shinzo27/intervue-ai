@@ -6,13 +6,22 @@ import type { InterviewerAgent } from './agent.js';
  * Candidate-facing HTTP surface for the conversational interviewer
  * (master-note §39 §5.3).
  *
- * NOT the MCP transport and NOT on the MCP port: the candidate portal talks to
- * this, so it is mounted as a small Express router alongside the Streamable
- * HTTP MCP endpoint but under its own path, and it is auth-free in the same
- * way the MCP endpoint is — the interviewId is the capability, exactly like the
- * MCP HTTP transport's bearer token model. Phase 9 will put candidate-token
- * verification in front of it.
+ * NOT the MCP transport: the candidate portal talks to this, so it is mounted
+ * as a small Express router alongside the Streamable HTTP MCP endpoint, under
+ * its own path and before the MCP bearer guard.
+ *
+ * The interview id in the path is not a credential. Every request carries the
+ * candidate's invite token in `X-Interview-Token`; the backend resolves it
+ * (rejecting unknown and expired tokens) and the request is refused
+ * unless the token's interview is the one in the path.
  */
+
+export const INTERVIEW_TOKEN_HEADER = 'x-interview-token';
+
+/** Resolves an invite token to its interview; throws `{ status: 401 }` when refused. */
+export type CandidateTokenVerifier = (
+  token: string,
+) => Promise<{ interviewId: string | null }>;
 
 /** SSE frames. `type` lets the portal render progress without parsing text. */
 type StreamEvent =
@@ -22,8 +31,53 @@ type StreamEvent =
   | { type: 'done'; result: unknown }
   | { type: 'error'; message: string };
 
-export function createInterviewRouter(agent: InterviewerAgent): Router {
+export function createInterviewRouter(
+  agent: InterviewerAgent,
+  verifyToken: CandidateTokenVerifier,
+): Router {
   const router = express.Router();
+
+  /**
+   * Checks the invite token before any handler runs. Mismatched and missing
+   * tokens answer the same way regardless of whether the interview exists, so
+   * the route can't be used to probe for interview ids.
+   */
+  router.use('/interviews/:id', async (req: Request, res: Response, next) => {
+    const raw = req.headers[INTERVIEW_TOKEN_HEADER];
+    const token = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+
+    if (!token) {
+      res.status(401).json({ ok: false, error: { message: 'Interview token required' } });
+      return;
+    }
+
+    try {
+      const { interviewId } = await verifyToken(token);
+      if (!interviewId || interviewId !== req.params.id) {
+        res.status(403).json({
+          ok: false,
+          error: { message: 'This token does not grant access to this interview' },
+        });
+        return;
+      }
+    } catch (error) {
+      const status = (error as { status?: number })?.status;
+      if (status === 401 || status === 403) {
+        res.status(401).json({
+          ok: false,
+          error: { message: error instanceof Error ? error.message : 'Invalid interview token' },
+        });
+        return;
+      }
+      res.status(502).json({
+        ok: false,
+        error: { message: 'Could not verify the interview token' },
+      });
+      return;
+    }
+
+    next();
+  });
 
   /**
    * POST /interviews/:id/start — opening turn. Idempotent: on an interview

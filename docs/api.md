@@ -10,7 +10,7 @@ these routes see [database.md](database.md).
   path below starts with `/api`. Swagger UI is at `/api/docs`.
 - **Response envelope:** a global interceptor wraps results as `{ "success": true, "data": … }`.
   Internal routes marked `@ApiResponseFormat()` return the raw payload instead (all of
-  `/api/internal/*` except `POST /api/internal/candidate/validate`).
+  `/api/internal/*`).
 - **Validation:** a global `ValidationPipe` with `whitelist` and `forbidNonWhitelisted`, so unknown
   body fields are rejected with 400.
 - **Tenant scope:** session routes read the organization from the session's
@@ -187,7 +187,7 @@ All routes are `@Public()` for the session guard and protected by `InternalServi
 | POST | `/api/internal/applications/:id/decision` | Create the AI decision; sets `DECIDED` and writes an `AI` audit event. |
 | POST | `/api/internal/audit-events` | Append an audit event. |
 | GET | `/api/internal/audit/:organizationId?limit=` | Audit events for an organization. |
-| POST | `/api/internal/candidate/validate` | Legacy v0 token check (`{ token }`). |
+| POST | `/api/internal/candidate/validate` | Resolve a candidate invite token (`{ token }`) to its `applicationId` and `interviewId`; 401 for unknown or expired tokens. The ai-service interviewer routes call it. |
 
 ## ai-service routes
 
@@ -198,14 +198,16 @@ candidate portal reaches the interviewer routes through its own same-origin prox
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/health` | None | Health probe. |
-| POST | `/interviews/:id/start` | None | Opening turn. Idempotent: re-asks the current question if the conversation already exists. |
-| POST | `/interviews/:id/chat` | None | One candidate turn (`{ content }`), JSON reply. |
-| POST | `/interviews/:id/chat/stream` | None | Same turn as SSE: `start` → `delta` → `done` (or `error`). |
+| POST | `/interviews/:id/start` | `X-Interview-Token` | Opening turn. Idempotent: re-asks the current question if the conversation already exists. |
+| POST | `/interviews/:id/chat` | `X-Interview-Token` | One candidate turn (`{ content }`), JSON reply. |
+| POST | `/interviews/:id/chat/stream` | `X-Interview-Token` | Same turn as SSE: `start` → `delta` → `done` (or `error`). |
 | POST | `/mcp` | `Bearer <MCP_HTTP_TOKEN>` (open if unset) | MCP Streamable HTTP endpoint, stateless. 12 tools; see [ai.md](ai.md). |
 | GET | `/mcp` | `Bearer <MCP_HTTP_TOKEN>` | Returns 405 (stateless mode). |
 
-The interviewer routes are mounted before the bearer check and take no token; the interview id
-is the only capability.
+The interviewer routes are mounted before the MCP bearer check and take the candidate's invite token
+in `X-Interview-Token` instead. The ai-service resolves it through
+`POST /api/internal/candidate/validate`: no token or an unknown or expired one is 401, a token for a
+different interview is 403, and the interview id in the path grants nothing on its own.
 
 ## Postman
 

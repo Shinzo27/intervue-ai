@@ -207,14 +207,18 @@ export class InternalController {
     );
   }
 
-  // ------------------------------------------------------------- legacy v0
+  // ------------------------------------------------------ candidate tokens
 
   /**
-   * v0 candidate-token validation used by the invitation flow. Superseded
-   * over time by the typed capability surface above; kept until callers
-   * migrate.
+   * Resolve a candidate invite token for the ai-service interviewer routes,
+   * which must not trust a caller-supplied interview id on its own. Unknown
+   * and expired tokens are refused, the same rules as the portal's
+   * `CandidateTokenGuard`; a finished interview stays reachable because the
+   * agent records late messages unscored. The caller checks that
+   * `interviewId` matches the interview it was asked to drive.
    */
   @Post('candidate/validate')
+  @ApiResponseFormat()
   async validateCandidate(@Body() body: { token?: string }) {
     if (!body.token) {
       throw new UnauthorizedException('Candidate token is required');
@@ -225,7 +229,7 @@ export class InternalController {
         inviteToken: body.token,
       },
       include: {
-        candidate: true,
+        interviewSession: { select: { id: true } },
       },
     });
 
@@ -237,17 +241,9 @@ export class InternalController {
       throw new UnauthorizedException('Candidate token has expired');
     }
 
-    if (
-      application.status === 'COMPLETED' ||
-      application.status === 'DECIDED'
-    ) {
-      throw new UnauthorizedException(
-        'Candidate application is no longer active',
-      );
-    }
-
     return {
       applicationId: application.id,
+      interviewId: application.interviewSession?.id ?? null,
       candidateId: application.candidateId,
       organizationId: application.organizationId,
       jobPostingId: application.jobPostingId,

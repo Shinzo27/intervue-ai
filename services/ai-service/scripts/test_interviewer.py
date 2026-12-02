@@ -15,14 +15,18 @@ Checks the properties that matter, not just HTTP 200s:
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 import urllib.error
 import urllib.request
 
 BASE = "http://localhost:3100"
 CHAT = f"{BASE}/interviews/{{}}/chat"
+REPO = Path(__file__).resolve().parents[3]
+TOKEN = ""  # the seeded candidate's invite token, set after seeding
 
 failures: list[str] = []
 
@@ -34,12 +38,12 @@ def check(name: str, ok: bool, detail: str = "") -> None:
     print(f"{mark}  {name}" + (f"  ({detail})" if detail else ""))
 
 
-def post(url: str, body: dict, timeout: int = 120) -> tuple[int, dict]:
+def post(url: str, body: dict, timeout: int = 120, token: str | None = None) -> tuple[int, dict]:
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode(),
         method="POST",
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "X-Interview-Token": TOKEN if token is None else token},
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -63,10 +67,14 @@ def payload_of(body: dict) -> dict:
 
 def _internal_token() -> str:
     """Service token for the backend's internal API (same source the runner uses)."""
-    for line in open(r"E:/Projects/intervue-ai/services/backend/.env", encoding="utf-8"):
-        if line.startswith("INTERNAL_SERVICE_SECRET="):
-            return line.split("=", 1)[1].strip().strip("\r")
-    raise SystemExit("INTERNAL_SERVICE_SECRET not found in backend/.env")
+    if os.environ.get("INTERNAL_SERVICE_SECRET"):
+        return os.environ["INTERNAL_SERVICE_SECRET"]
+    env_file = REPO / "services" / "backend" / ".env"
+    if env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            if line.startswith("INTERNAL_SERVICE_SECRET="):
+                return line.split("=", 1)[1].strip().strip('"')
+    return "dev-internal-service-secret"  # the docker-compose default
 
 
 def get(url: str, timeout: int = 60) -> tuple[int, dict]:
@@ -89,8 +97,8 @@ def get(url: str, timeout: int = 60) -> tuple[int, dict]:
 
 print("== seeding an interview to converse with ==")
 run = subprocess.run(
-    ["python", "infra/postman/run_collection.py"],
-    cwd="E:/Projects/intervue-ai",
+    [sys.executable, "infra/postman/run_collection.py"],
+    cwd=REPO,
     capture_output=True,
     text=True,
     encoding="utf-8",
@@ -102,6 +110,11 @@ if not m:
     print("Could not seed an interview — is the backend running on :3000?")
     sys.exit(1)
 interview_id = m.group(1)
+t = re.search(r"secondInviteToken\s*=\s*(\S+)", run.stdout)
+if not t:
+    print("Could not read the seeded invite token from run_collection.py output")
+    sys.exit(1)
+TOKEN = t.group(1)
 print(f"     interview = {interview_id}")
 
 # ------------------------------------------------------- 2. the conversation loop
@@ -230,10 +243,17 @@ check("empty content rejected", status == 400 and not body.get("ok"), f"status={
 status, body = post(CHAT.format(interview_id), {})
 check("missing content rejected", status == 400 and not body.get("ok"), f"status={status}")
 
+print("\n== candidate token ==")
+status, body = post(CHAT.format(interview_id), {"content": "hi"}, token="")
+check("no token is refused with 401", status == 401 and not body.get("ok"), f"status={status}")
+
+status, body = post(CHAT.format(interview_id), {"content": "hi"}, token="not-a-real-token")
+check("an unknown token is refused with 401", status == 401 and not body.get("ok"), f"status={status}")
+
 status, body = post(CHAT.format("00000000-0000-4000-8000-999999999999"), {"content": "hi"})
 check(
-    "unknown interview surfaces a clean 404, not a crash",
-    status == 404 and not body.get("ok"),
+    "a real token for a different interview is refused with 403",
+    status == 403 and not body.get("ok"),
     f"status={status} {json.dumps(body)[:120]}",
 )
 

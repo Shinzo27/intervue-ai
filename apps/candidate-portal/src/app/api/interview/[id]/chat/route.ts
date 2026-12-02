@@ -16,7 +16,10 @@ export async function POST(
   try {
     const res = await fetch(`${AI_SERVICE}/interviews/${id}/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Interview-Token": req.headers.get("x-interview-token") ?? "",
+      },
       body: await req.text(),
       cache: "no-store",
     });

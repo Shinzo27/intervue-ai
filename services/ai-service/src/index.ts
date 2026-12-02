@@ -41,7 +41,11 @@ async function bootstrap(): Promise<void> {
   }
 
   if (mode === 'http') {
-    await startHttpTransport(server, env, createInterviewRouter(interviewer));
+    await startHttpTransport(
+      server,
+      env,
+      createInterviewRouter(interviewer, (token) => client.validateCandidateToken(token)),
+    );
     console.error(`[mcp] tools registered: ${registry.list().map((t) => t.name).join(', ')}`);
     console.error('[mcp] interviewer routes: POST /interviews/:id/chat[/stream]');
     return;

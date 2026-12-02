@@ -51,9 +51,9 @@ Everything runs from `infra/compose/docker-compose.yml`; the backend container r
 | From | To | How | Auth |
 |---|---|---|---|
 | hr-dashboard | backend | `fetch(${NEXT_PUBLIC_API_URL}/...)` with credentials; CORS allows `FRONTEND_URL` origins | Better Auth session cookie |
-| candidate-portal browser | portal server | `/api/backend/[...path]` (GET/POST) and `/api/interview/:id/{start,chat,chat/stream}` | None; the invite token is in the backend path |
+| candidate-portal browser | portal server | `/api/backend/[...path]` (GET/POST) and `/api/interview/:id/{start,chat,chat/stream}` | The invite token: in the backend path, and in `X-Interview-Token` for the interviewer routes |
 | portal server | backend | Forwards to `BACKEND_URL` (`http://backend:3000/api`). No cookies or `Authorization` forwarded. | Token in path (`/interviews/access/:token`) |
-| portal server | ai-service | Forwards to `AI_SERVICE_URL` (`http://ai-service:3100`). ai-service has no CORS, so the browser never calls it. | None |
+| portal server | ai-service | Forwards to `AI_SERVICE_URL` (`http://ai-service:3100`). ai-service has no CORS, so the browser never calls it. | `X-Interview-Token: <inviteToken>`, checked against the backend; it must belong to the interview in the path |
 | ai-service | backend | `BackendClient` → `BACKEND_INTERNAL_URL` (`/api/internal`) | `Authorization: Internal <INTERNAL_SERVICE_SECRET>` |
 | MCP clients | ai-service | `POST /mcp` (Streamable HTTP, stateless) or stdio (`pnpm --filter ai-service dev:stdio`) | `Bearer <MCP_HTTP_TOKEN>`; open when unset |
 | backend | Redis | BullMQ queues `candidate-invitation` and `interview-completion` (`REDIS_HOST`, `REDIS_PORT`) | — |
