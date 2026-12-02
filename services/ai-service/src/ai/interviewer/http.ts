@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import express, { type Request, type Response, type Router } from 'express';
 import type { InterviewerAgent } from './agent.js';
+import { mountSpeechRoutes, type SpeechRouteDeps } from '../../speech/http.js';
 
 /**
  * Candidate-facing HTTP surface for the conversational interviewer
@@ -34,6 +35,7 @@ type StreamEvent =
 export function createInterviewRouter(
   agent: InterviewerAgent,
   verifyToken: CandidateTokenVerifier,
+  speech?: SpeechRouteDeps,
 ): Router {
   const router = express.Router();
 
@@ -78,6 +80,12 @@ export function createInterviewRouter(
 
     next();
   });
+
+  // Voice routes (plan day 1) share the token rule above: they are mounted
+  // after it, so a mismatched token is refused before any audio is decoded.
+  if (speech) {
+    mountSpeechRoutes(router, speech);
+  }
 
   /**
    * POST /interviews/:id/start — opening turn. Idempotent: on an interview

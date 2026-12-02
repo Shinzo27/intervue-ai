@@ -43,6 +43,16 @@ const envSchema = llmEnvSchema.extend({
   // transport binds without auth (dev without auth) and logs a warning.
   MCP_HTTP_TOKEN: z.string().min(1).optional(),
 
+  // Speech (voice interviews, plan day 1). Defaults keep the service fully
+  // offline: the fake provider transcribes deterministically and synthesises a
+  // real WAV, so no key is needed to run or test the voice flow.
+  STT_PROVIDER: z.enum(['fake', 'openai', 'groq']).default('fake'),
+  TTS_PROVIDER: z.enum(['fake', 'openai']).default('fake'),
+  TTS_VOICE: z.string().default('alloy'),
+  OPENAI_STT_MODEL: z.string().optional(),
+  OPENAI_TTS_MODEL: z.string().optional(),
+  GROQ_STT_MODEL: z.string().optional(),
+
   NODE_ENV: z.string().default('development'),
 });
 
@@ -152,6 +162,25 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
 
   const env = parsed.data;
   assertProviderConfig(env);
+  assertSpeechConfig(env);
 
   return env;
+}
+
+/**
+ * A speech provider that cannot be constructed must fail at boot, not when a
+ * candidate records their first answer. `groq` is transcription-only, so it can
+ * never be the TTS provider — the schema rejects it before this runs.
+ */
+function assertSpeechConfig(
+  env: Pick<Env, 'STT_PROVIDER' | 'TTS_PROVIDER' | 'OPENAI_API_KEY' | 'GROQ_API_KEY'>,
+): void {
+  if (env.STT_PROVIDER === 'groq' && !env.GROQ_API_KEY) {
+    throw new Error('STT_PROVIDER=groq requires GROQ_API_KEY');
+  }
+  if ((env.STT_PROVIDER === 'openai' || env.TTS_PROVIDER === 'openai') && !env.OPENAI_API_KEY) {
+    throw new Error(
+      `STT_PROVIDER=${env.STT_PROVIDER}/TTS_PROVIDER=${env.TTS_PROVIDER} require OPENAI_API_KEY`,
+    );
+  }
 }

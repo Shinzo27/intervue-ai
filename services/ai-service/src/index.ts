@@ -6,6 +6,7 @@ import { buildChatProvider } from './llm/chat-factory.js';
 import { ScoringOrchestrator } from './scoring/scoring.service.js';
 import { InterviewerAgent } from './ai/interviewer/agent.js';
 import { createInterviewRouter } from './ai/interviewer/http.js';
+import { buildSpeechProviders, describeSpeech } from './speech/factory.js';
 import { createMcpServer } from './mcp/server.js';
 import { startHttpTransport } from './mcp/transports/http.js';
 import { startStdioTransport } from './mcp/transports/stdio.js';
@@ -27,6 +28,9 @@ async function bootstrap(): Promise<void> {
       ` chat=${chat.name}:${chat.model}`,
   );
 
+  const speech = buildSpeechProviders(env);
+  console.error(`[mcp] speech: ${describeSpeech(speech)}`);
+
   const orchestrator = new ScoringOrchestrator(client, primary, secondary);
   const interviewer = new InterviewerAgent({ client, orchestrator, chat });
 
@@ -44,10 +48,16 @@ async function bootstrap(): Promise<void> {
     await startHttpTransport(
       server,
       env,
-      createInterviewRouter(interviewer, (token) => client.validateCandidateToken(token)),
+      createInterviewRouter(interviewer, (token) => client.validateCandidateToken(token), {
+        ...speech,
+        getInterviewStatus: async (interviewId) =>
+          (await client.getInterviewState(interviewId)).interview.status,
+      }),
     );
     console.error(`[mcp] tools registered: ${registry.list().map((t) => t.name).join(', ')}`);
-    console.error('[mcp] interviewer routes: POST /interviews/:id/chat[/stream]');
+    console.error(
+      '[mcp] interviewer routes: POST /interviews/:id/chat[/stream], /transcribe, /speak',
+    );
     return;
   }
 

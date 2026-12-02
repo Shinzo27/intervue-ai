@@ -89,6 +89,11 @@ services:
       LLM_SECONDARY_PROVIDER: ${LLM_SECONDARY_PROVIDER:-none}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Voice interviews: fake transcribes deterministically and speaks a real
+      # WAV, so the voice flow runs offline. groq can transcribe but not speak.
+      STT_PROVIDER: ${STT_PROVIDER:-fake}
+      TTS_PROVIDER: ${TTS_PROVIDER:-fake}
+      TTS_VOICE: ${TTS_VOICE:-alloy}
     ports:
       - "3100:3100"
     depends_on:
