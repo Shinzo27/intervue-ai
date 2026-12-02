@@ -1,27 +1,20 @@
 # Bug list
 
-_As of 2026-11-30._ Bugs found while bringing the stack up, during the 4-day frontend redesign, and while
-writing the API, architecture and database docs. **8 are open** and **23 are fixed**. Each fixed entry
-names the commit that fixed it.
+_As of 2026-12-02._ Bugs found while bringing the stack up, during the 4-day frontend redesign, while
+writing the API, architecture and database docs, and on the second-machine re-check. **None are open**
+and **31 are fixed**. Each fixed entry names the commit that fixed it.
 
 Severity: **High** blocks running, building or using a core flow, or breaks a stated guarantee · **Medium** wrong behaviour with a workaround · **Low** cosmetic, tooling or docs.
 
 ## Open
 
-Found on 2026-11-30 while documenting the code; verified against the source, not yet fixed.
+None. Two things are deliberately left as they are:
 
-| # | Severity | Area | Bug | Impact | Suggested fix |
-|---|---|---|---|---|---|
-| 24 | High | Pipelines | `DELETE /api/pipelines/:id` hard-deletes the pipeline, and `PipelineVersion` cascades from it. | A published job loses its frozen question snapshot, which breaks "published versions never change". | Refuse to delete a pipeline that has published versions, or archive it instead. |
-| 25 | Medium | Permissions | `POST /applications/invite`, the candidate routes and the recruiter interview routes declare no permission, so any member passes. | An interviewer can invite candidates and submit answers. | Add `@RequirePermissions` (e.g. `jobs:publish` or a new `candidates:invite`) to each. |
-| 26 | Medium | AI service | The interviewer HTTP routes (`/interviews/:id/start`, `chat`, `chat/stream`) have no authentication; the interview id is the only capability. | Anyone with an interview id can drive that interview. The code marks this "Phase 9". | Require the candidate invite token on these routes. |
-| 27 | Medium | Scoring | `POST /interviews/:id/answers/:answerId/evaluate` scores by text length (`mock-evaluator-v1`) and uses `score.create`. | Fails on the unique `(applicationId, questionVersionId)` when the ai-service already scored that question, and the reverse. | Route evaluation through the ai-service, or upsert and mark the mock clearly. |
-| 28 | Low | Backend API | `GET /candidates/entry` and `POST /candidates/entry/start` use the candidate-token guard but aren't `@Public()`, so the session guard rejects candidates first. `POST /interviews/applications/:id` creates nothing. | Dead legacy routes; the portal uses `/interviews/access/:token`. | Remove them. |
-| 29 | Low | Auth | Two `CandidateTokenGuard`s behave differently: one rejects `COMPLETED`/`DECIDED` applications, the other doesn't. | Easy to guard a new route with the wrong one. | Merge into one guard. |
-| 30 | Low | Code health | Unused: permission `jobs:close`; checked by no route: `organization:manage`, `members:manage`, `candidate:view`; never set: statuses `CLOSED`, `ARCHIVED`, `ABANDONED`, `SKIPPED`, `AnswerType.OPTION`; unused model `ConversationSession`. | Misleading when reading the permission matrix and schema. | Remove, or wire them up. |
-| 31 | Medium | Backend tooling | `pnpm --filter backend test:e2e` fails 6/6 before a single assertion: `internal.e2e-spec.ts` seeds the scenario through `POST /interviews`, which now calls `getAuthContext` and answers **403** because the test app bootstraps without Better Auth. | The documented pre-commit check cannot pass, so the internal capability surface (the route set ai-service depends on) has no e2e coverage. | Seed the interview through Prisma like the rest of the chain, or boot `AuthModule` with a session fixture. |
-
-**Also noted (not bugs):** `pnpm install` warns about an unmet peer dependency (`@better-auth/drizzle-adapter` wants `drizzle-orm@^0.45.2`; `0.41.0` is installed). It has no visible effect today. Backend e2e tests (`pnpm --filter backend test:e2e`) need a running database and weren't part of this check.
+- `PipelineVersionStatus.ARCHIVED`, `InterviewSessionStatus.ABANDONED` and `InterviewStageStatus.SKIPPED`
+  are still never set. Each names a planned state (superseded version, timed-out interview, skipped
+  stage); removing them would mean recreating the Postgres enum types, so they stay as reserved values.
+- `pnpm install` warns about an unmet peer dependency (`@better-auth/drizzle-adapter` wants
+  `drizzle-orm@^0.45.2`; `0.41.0` is installed). It has no visible effect today.
 
 ## Fixed
 
@@ -50,9 +43,22 @@ Found on 2026-11-30 while documenting the code; verified against the source, not
 | 21 | Medium | Backend API | Recording a decision left the application `COMPLETED` instead of `DECIDED`. | Decision, `DECIDED` status and `decidedAt` are written in one transaction (human and AI paths). | `9328091`, `3ff6d03` |
 | 22 | Medium | Audit | A decision recorded by a person wrote no audit event. | `DECISION_CREATED` with `actorType: USER` in the same transaction. | `9328091` |
 | 23 | Medium | Permissions | Better Auth's org roles let a recruiter invite people, change roles and rename the organization by calling Better Auth directly; admins could update or delete the organization. | Roles aligned with the app matrix: owners manage the organization, owners and admins manage members and invitations. Recruiter calls now return 403. | `d474552` |
+| 24 | High | Pipelines | `DELETE /api/pipelines/:id` hard-deleted the pipeline and its published versions cascaded with it: a published job was left with no frozen snapshot, or the delete failed with a raw foreign-key error once an interview existed. | The delete answers 409 if the pipeline has a published version or a job attached, before touching anything. Checked live. | `fdaa663` |
+| 25 | Medium | Permissions | Invite, candidate and staff interview routes declared no permission, so any member, interviewers included, could invite candidates and submit answers. | New `candidate:invite` and `interview:manage` (owner, admin, recruiter); reads need `candidate:view` / `interview:review`. A spec fails if a route on these controllers declares nothing. Interviewer invite and answer return 403 live. | `5355fc0` |
+| 26 | Medium | AI service | The interviewer routes (`/interviews/:id/start`, `chat`, `chat/stream`) took no credential; the interview id was the only capability. | Each request carries the invite token in `X-Interview-Token`, resolved through `POST /internal/candidate/validate`: missing or unknown token 401, another interview's token 403. The portal sends and forwards it. | `5139869` |
+| 27 | Medium | Scoring | The backend mock evaluator used `score.create` and failed on the unique `(applicationId, questionVersionId)` when the ai-service had already scored that question. | It answers 409 for a scored question, so it can neither crash nor overwrite a model score. | `a2e6330` |
+| 28 | Low | Backend API | Dead legacy routes: `GET /candidates/entry`, `POST /candidates/entry/start` (unreachable for candidates) and `POST /interviews/applications/:id` (created nothing). | Removed, with the Postman requests that called them. | `b55dbc4` |
+| 29 | Low | Auth | Two `CandidateTokenGuard`s with different rules. | The Bearer one guarded only the removed routes; deleted. One guard remains. | `f208818` |
+| 30 | Low | Code health | Unused or unchecked permissions, statuses and a model. | `organization:manage` / `members:manage` dropped (Better Auth enforces those); `jobs:close` + `CLOSED` wired up as "Close job"; MCQ answers stored as `OPTION`; `ConversationSession` dropped. Three reserved statuses kept (see above). | `7400034`, `1b87b01`, `c728245`, `36a653d` |
+| 31 | Medium | Backend tooling | `pnpm --filter backend test:e2e` failed 6/6 with 403 before any assertion: it seeded through a session-guarded route. | Seeds through `InterviewsService`; 6/6 pass. | `d457487` |
 
 ## How to verify
 
-- Stack: `docker compose -f infra/compose/docker-compose.yml up --build`, then `python3 infra/postman/run_collection.py`. The last run passed 56/56.
-- Backend: `pnpm --filter backend lint` (0 problems) and `pnpm --filter backend test` (12 suites, 45 tests).
+- Stack: `docker compose -f infra/compose/docker-compose.yml up --build`, then
+  `python3 infra/postman/run_collection.py` (56/56 on 2026-12-02) and
+  `python3 services/ai-service/scripts/test_interviewer.py` (all pass). If port 3000 is taken, publish
+  the backend elsewhere and set `INTERVUE_API_URL`; see [status.md](status.md).
+- Backend: `pnpm --filter backend lint` (0 problems), `pnpm --filter backend test` (17 suites, 103
+  tests), `pnpm --filter backend test:e2e` (6/6; needs Postgres and Redis reachable).
+- AI service: `pnpm --filter ai-service test` (77 tests).
 - Frontend lint: `pnpm --filter hr-dashboard lint`, `candidate-portal`, `marketing`, `@repo/ui`. All pass with 0 problems.
