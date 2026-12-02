@@ -22,6 +22,7 @@ export class ApplicationController {
   constructor(private readonly applicationService: ApplicationService) {}
 
   @Post()
+  @RequirePermissions(Permission.CANDIDATE_INVITE)
   async create(
     @Req() request: express.Request,
     @Body() dto: CreateApplicationDto,
@@ -31,12 +32,14 @@ export class ApplicationController {
   }
 
   @Get()
+  @RequirePermissions(Permission.CANDIDATE_VIEW)
   async findAll(@Req() request: express.Request) {
     const { organizationId } = await getAuthContext(request);
     return this.applicationService.findAll(organizationId);
   }
 
   @Get(':id')
+  @RequirePermissions(Permission.CANDIDATE_VIEW)
   async findOne(@Req() request: express.Request, @Param('id') id: string) {
     const { organizationId } = await getAuthContext(request);
     return this.applicationService.findOne(organizationId, id);
@@ -56,6 +59,7 @@ export class ApplicationController {
   }
 
   @Post('invite')
+  @RequirePermissions(Permission.CANDIDATE_INVITE)
   async inviteCandidate(
     @Req() request: express.Request,
     @Body() dto: InviteCandidateDto,

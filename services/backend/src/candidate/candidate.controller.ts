@@ -8,6 +8,9 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { Permission } from '../auth/enums/permission.enum';
+import { PermissionsGuard } from '../auth/guards/permission.guard';
 import { CandidateService } from './candidate.service';
 import { CreateCandidateDto } from './dto/create-candidate.dto';
 import type express from 'express';
@@ -20,6 +23,8 @@ export class CandidateController {
   constructor(private readonly candidateService: CandidateService) {}
 
   @Post()
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions(Permission.CANDIDATE_INVITE)
   async create(
     @Req() request: express.Request,
     @Body() dto: CreateCandidateDto,
@@ -73,6 +78,8 @@ export class CandidateController {
   }
 
   @Get()
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions(Permission.CANDIDATE_VIEW)
   async findAll(@Req() request: express.Request) {
     const { organizationId } = await getAuthContext(request);
 
@@ -80,6 +87,8 @@ export class CandidateController {
   }
 
   @Get(':id')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions(Permission.CANDIDATE_VIEW)
   async findOne(@Req() request: express.Request, @Param('id') id: string) {
     const { organizationId } = await getAuthContext(request);
 

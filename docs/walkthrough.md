@@ -35,6 +35,8 @@ by identity. That is what makes "candidates never need an account" safe.
 | `pipeline:create` / `update` | ✅ | ✅ | ✅ | — |
 | `pipeline:delete` | ✅ | ✅ | — | — |
 | `candidate:view` | ✅ | ✅ | ✅ | ✅ |
+| `candidate:invite` (add candidates, send interview links) | ✅ | ✅ | ✅ | — |
+| `interview:manage` (create and drive an interview from the staff side) | ✅ | ✅ | ✅ | — |
 | `interview:review` (open the review screen) | ✅ | ✅ | ✅ | ✅ |
 | `interview:evaluate` (record the first decision) | ✅ | ✅ | — | ✅ |
 | `decision:override` | ✅ | ✅ | ✅ | — |
@@ -75,7 +77,7 @@ Admins manage members, publish, review, override, and read audit.
 ### INTERVIEWER — evaluation-only
 1. Can view pipelines (read-only) and candidates.
 2. Can run/trigger answer evaluation (`interview:evaluate`).
-3. **Cannot** create or publish jobs, manage pipelines, decide, or read audit.
+3. **Cannot** create or publish jobs, manage pipelines, invite candidates, run interviews, override decisions, or read audit.
 
 ### AI actor — never an administrator
 The ai-service holds a **separate service token** (`Internal <secret>`) and can only reach the

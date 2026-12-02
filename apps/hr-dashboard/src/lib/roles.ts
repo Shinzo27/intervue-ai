@@ -19,6 +19,7 @@ export const PERMISSION_MATRIX: { capability: string; roles: Role[] }[] = [
   { capability: "Delete jobs and pipelines", roles: ["owner", "admin"] },
   { capability: "Build pipelines", roles: ["owner", "admin", "recruiter"] },
   { capability: "View pipelines and candidates", roles: ["owner", "admin", "recruiter", "interviewer"] },
+  { capability: "Invite candidates and run interviews", roles: ["owner", "admin", "recruiter"] },
   { capability: "Open the review screen (scores and AI evaluations)", roles: ["owner", "admin", "recruiter", "interviewer"] },
   { capability: "Record the first decision", roles: ["owner", "admin", "interviewer"] },
   { capability: "Override decisions", roles: ["owner", "admin", "recruiter"] },

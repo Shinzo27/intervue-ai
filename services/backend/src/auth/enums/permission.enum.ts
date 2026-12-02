@@ -17,6 +17,16 @@ export enum Permission {
 
   CANDIDATE_VIEW = 'candidate:view',
 
+  /** Add candidates and applications, and send interview invitations. */
+  CANDIDATE_INVITE = 'candidate:invite',
+
+  /**
+   * Create an interview session and drive it from the staff side (start it,
+   * submit answers, write conversation messages). Candidates use their invite
+   * token instead; interviewers read and evaluate but don't run interviews.
+   */
+  INTERVIEW_MANAGE = 'interview:manage',
+
   /**
    * Read an application's review aggregate: answers, scores, every AI
    * evaluation and the decision. Every role can read scores; recording the

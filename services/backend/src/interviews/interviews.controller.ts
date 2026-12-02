@@ -27,10 +27,10 @@ import type express from 'express';
  * query — an interview id from another tenant reads as 404, never as another
  * tenant's data (master-note §53: queries must prevent cross-tenant access).
  *
- * Routes that declare no permission still run the class-level guard, so the
- * caller must be an authenticated member of the active organization. The
- * privileged decision routes additionally REQUIRE their capability — recording
- * a decision and replacing one are different levels of authority (§43, §44).
+ * Every route declares its capability: creating the session is part of
+ * inviting a candidate, driving it from the staff side needs
+ * `interview:manage`, reading needs `interview:review`, and recording a
+ * decision and replacing one are different levels of authority (§43, §44).
  */
 @Controller('interviews')
 @UseGuards(PermissionsGuard)
@@ -38,6 +38,7 @@ export class InterviewsController {
   constructor(private readonly interviewsService: InterviewsService) {}
 
   @Post()
+  @RequirePermissions(Permission.CANDIDATE_INVITE)
   async createInterview(
     @Req() request: express.Request,
     @Body() dto: CreateInterviewDto,
@@ -51,6 +52,7 @@ export class InterviewsController {
   }
 
   @Post(':interviewId/start')
+  @RequirePermissions(Permission.INTERVIEW_MANAGE)
   async startInterview(
     @Req() request: express.Request,
     @Param('interviewId') interviewId: string,
@@ -61,6 +63,7 @@ export class InterviewsController {
   }
 
   @Get(':interviewId/current')
+  @RequirePermissions(Permission.INTERVIEW_REVIEW)
   async getCurrentInterview(
     @Req() request: express.Request,
     @Param('interviewId') interviewId: string,
@@ -74,6 +77,7 @@ export class InterviewsController {
   }
 
   @Post(':interviewId/answers')
+  @RequirePermissions(Permission.INTERVIEW_MANAGE)
   async submitAnswer(
     @Req() request: express.Request,
     @Param('interviewId') interviewId: string,
@@ -89,6 +93,7 @@ export class InterviewsController {
   }
 
   @Post(':interviewId/answers/:answerId/evaluate')
+  @RequirePermissions(Permission.INTERVIEW_EVALUATE)
   async evaluateAnswer(
     @Req() request: express.Request,
     @Param('interviewId') interviewId: string,
@@ -104,6 +109,7 @@ export class InterviewsController {
   }
 
   @Post(':interviewId/conversation')
+  @RequirePermissions(Permission.INTERVIEW_MANAGE)
   async createConversation(
     @Req() request: express.Request,
     @Param('interviewId') interviewId: string,
@@ -117,6 +123,7 @@ export class InterviewsController {
   }
 
   @Post(':interviewId/conversation/messages')
+  @RequirePermissions(Permission.INTERVIEW_MANAGE)
   async createMessage(
     @Req() request: express.Request,
     @Param('interviewId') interviewId: string,
@@ -132,6 +139,7 @@ export class InterviewsController {
   }
 
   @Get(':interviewId/conversation')
+  @RequirePermissions(Permission.INTERVIEW_REVIEW)
   async getConversation(
     @Req() request: express.Request,
     @Param('interviewId') interviewId: string,

@@ -30,7 +30,10 @@ these routes see [database.md](database.md).
 | **None** | Public. | `@AllowAnonymous()` |
 
 A route under `PermissionsGuard` with no `@RequirePermissions` only needs a session with an
-active organization; the guard returns `true` when no permission is declared.
+active organization; the guard returns `true` when no permission is declared. Every staff route on
+jobs, pipelines, candidates, applications and interviews declares one, and
+`src/auth/route-permissions.spec.ts` fails if a new route on the candidate, application or
+interview controllers doesn't.
 
 ## Better Auth — `/api/auth/*`
 
@@ -110,9 +113,9 @@ Draft stages only. Published versions are not edited through these routes.
 
 | Method | Path | Auth | Permission | Purpose |
 |---|---|---|---|---|
-| POST | `/api/candidates` | Session | — | Create a candidate. |
-| GET | `/api/candidates` | Session | — | List candidates. |
-| GET | `/api/candidates/:id` | Session | — | Get one candidate. |
+| POST | `/api/candidates` | Session + permission | `candidate:invite` | Create a candidate. |
+| GET | `/api/candidates` | Session + permission | `candidate:view` | List candidates. |
+| GET | `/api/candidates/:id` | Session + permission | `candidate:view` | Get one candidate. |
 | GET | `/api/candidates/entry` | Token Bearer (see note) | — | Candidate entry view: application, candidate, job, frozen stage names. |
 | POST | `/api/candidates/entry/start` | Token Bearer (see note) | — | Mark the application as started. |
 
@@ -124,11 +127,11 @@ Note: the two `entry` routes are not marked `@Public()`, so the global session g
 
 | Method | Path | Auth | Permission | Purpose |
 |---|---|---|---|---|
-| POST | `/api/applications` | Session | — | Create an application directly. |
-| GET | `/api/applications` | Session | — | List applications. |
-| GET | `/api/applications/:id` | Session | — | Get one application. |
+| POST | `/api/applications` | Session + permission | `candidate:invite` | Create an application directly. |
+| GET | `/api/applications` | Session + permission | `candidate:view` | List applications. |
+| GET | `/api/applications/:id` | Session + permission | `candidate:view` | Get one application. |
 | GET | `/api/applications/:id/review` | Session + permission | `interview:review` | Review aggregate: frozen questions, answers, scores with criteria, every AI evaluation, decision and override history. |
-| POST | `/api/applications/invite` | Session | — | Invite a candidate to a published job: creates candidate + application with a 7-day `inviteToken` and queues the invitation email. |
+| POST | `/api/applications/invite` | Session + permission | `candidate:invite` | Invite a candidate to a published job: creates candidate + application with a 7-day `inviteToken` and queues the invitation email. |
 
 ### Interviews (recruiter) — `InterviewsController`
 
@@ -136,14 +139,14 @@ All routes run `PermissionsGuard`; only the decision routes declare a permission
 
 | Method | Path | Auth | Permission | Purpose |
 |---|---|---|---|---|
-| POST | `/api/interviews` | Session | — | Create the `InterviewSession` for an application (`{ applicationId }`), one `InterviewStage` per frozen stage. |
-| POST | `/api/interviews/:interviewId/start` | Session | — | Start the interview (`NOT_STARTED` → `IN_PROGRESS`). |
-| GET | `/api/interviews/:interviewId/current` | Session | — | Current stage and question. |
-| POST | `/api/interviews/:interviewId/answers` | Session | — | Submit an answer to the current question; advances question/stage/interview. |
-| POST | `/api/interviews/:interviewId/answers/:answerId/evaluate` | Session | — | Score one answer with the backend's built-in `mock-evaluator-v1` (length-based, not an LLM). |
-| POST | `/api/interviews/:interviewId/conversation` | Session | — | Create the conversation for the interview. |
-| POST | `/api/interviews/:interviewId/conversation/messages` | Session | — | Append a message. |
-| GET | `/api/interviews/:interviewId/conversation` | Session | — | Full conversation with messages. |
+| POST | `/api/interviews` | Session + permission | `candidate:invite` | Create the `InterviewSession` for an application (`{ applicationId }`), one `InterviewStage` per frozen stage. |
+| POST | `/api/interviews/:interviewId/start` | Session + permission | `interview:manage` | Start the interview (`NOT_STARTED` → `IN_PROGRESS`). |
+| GET | `/api/interviews/:interviewId/current` | Session + permission | `interview:review` | Current stage and question. |
+| POST | `/api/interviews/:interviewId/answers` | Session + permission | `interview:manage` | Submit an answer to the current question; advances question/stage/interview. |
+| POST | `/api/interviews/:interviewId/answers/:answerId/evaluate` | Session + permission | `interview:evaluate` | Score one answer with the backend's built-in `mock-evaluator-v1` (length-based, not an LLM). |
+| POST | `/api/interviews/:interviewId/conversation` | Session + permission | `interview:manage` | Create the conversation for the interview. |
+| POST | `/api/interviews/:interviewId/conversation/messages` | Session + permission | `interview:manage` | Append a message. |
+| GET | `/api/interviews/:interviewId/conversation` | Session + permission | `interview:review` | Full conversation with messages. |
 | POST | `/api/interviews/:interviewId/decision` | Session + permission | `interview:evaluate` | Record the first decision from persisted scores (`{ outcome: PASS \| FAIL }`). |
 | POST | `/api/interviews/:interviewId/decision/override` | Session + permission | `decision:override` | Replace the decision; writes a `DecisionOverride` row and an audit event. |
 

@@ -18,6 +18,8 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     Permission.PIPELINE_VIEW,
 
     Permission.CANDIDATE_VIEW,
+    Permission.CANDIDATE_INVITE,
+    Permission.INTERVIEW_MANAGE,
 
     Permission.INTERVIEW_REVIEW,
     Permission.INTERVIEW_EVALUATE,
@@ -43,6 +45,8 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     Permission.PIPELINE_VIEW,
 
     Permission.CANDIDATE_VIEW,
+    Permission.CANDIDATE_INVITE,
+    Permission.INTERVIEW_MANAGE,
 
     Permission.INTERVIEW_REVIEW,
     Permission.INTERVIEW_EVALUATE,
@@ -62,6 +66,8 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     Permission.PIPELINE_VIEW,
 
     Permission.CANDIDATE_VIEW,
+    Permission.CANDIDATE_INVITE,
+    Permission.INTERVIEW_MANAGE,
 
     // Recruiters own the decision, so they read the scores behind it.
     Permission.INTERVIEW_REVIEW,
