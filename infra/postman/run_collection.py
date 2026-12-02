@@ -15,7 +15,8 @@ import http.cookiejar
 from datetime import datetime, timezone
 from pathlib import Path
 
-BASE = "http://localhost:3000"
+# Override when :3000 is taken, e.g. INTERVUE_API_URL=http://localhost:3010
+BASE = os.environ.get("INTERVUE_API_URL", "http://localhost:3000").rstrip("/")
 RUN_TAG = str(int(time.time()))
 
 # Wait for the backend to be reachable before starting the chain.

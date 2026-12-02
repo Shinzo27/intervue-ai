@@ -23,7 +23,8 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
-BASE = "http://localhost:3100"
+BASE = os.environ.get("INTERVUE_AI_URL", "http://localhost:3100").rstrip("/")
+API = os.environ.get("INTERVUE_API_URL", "http://localhost:3000").rstrip("/")
 CHAT = f"{BASE}/interviews/{{}}/chat"
 REPO = Path(__file__).resolve().parents[3]
 TOKEN = ""  # the seeded candidate's invite token, set after seeding
@@ -174,7 +175,7 @@ check(
 
 # The reply must contain the next snapshot question verbatim. We re-read the
 # snapshot from the backend so the comparison is against real stored truth.
-st, state = get(f"http://localhost:3000/api/internal/interviews/{interview_id}/state")
+st, state = get(f"{API}/api/internal/interviews/{interview_id}/state")
 snap_q = payload_of(state).get("question") or {}
 snap_text = snap_q.get("question") or ""
 if replies and snap_text:
@@ -193,7 +194,7 @@ check(
 # ------------------------------------------------------------- 3. the transcript
 
 print("\n== transcript integrity ==")
-st, tr = get(f"http://localhost:3000/api/internal/interviews/{interview_id}/transcript")
+st, tr = get(f"{API}/api/internal/interviews/{interview_id}/transcript")
 msgs = payload_of(tr).get("messages") or []
 roles = {m.get("role") for m in msgs}
 check(
@@ -220,7 +221,7 @@ check(
     f"status={status} answerId={late.get('answerId')}",
 )
 
-st, tr2 = get(f"http://localhost:3000/api/internal/interviews/{interview_id}/transcript")
+st, tr2 = get(f"{API}/api/internal/interviews/{interview_id}/transcript")
 msgs2 = payload_of(tr2).get("messages") or []
 late_candidate_turns = [
     m for m in msgs2
