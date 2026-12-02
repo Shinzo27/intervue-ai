@@ -24,8 +24,7 @@ these routes see [database.md](database.md).
 |---|---|---|
 | **Session** | Better Auth session cookie. `@thallesp/nestjs-better-auth` registers a global guard, so every route needs a session unless it is marked `@Public()` / `@AllowAnonymous()`. | Global guard; `getAuthContext` also requires an active organization. |
 | **Session + permission** | Session, plus `PermissionsGuard` checks the member's role against `ROLE_PERMISSIONS` in `services/backend/src/config/role-permission.ts`. | `@UseGuards(PermissionsGuard)` + `@RequirePermissions(...)` |
-| **Token in path** | Candidate invite token in the URL (`/interviews/access/:token`). Expiry is checked; no session needed. | `interviews/guards/candidate-token.guard.ts` |
-| **Token Bearer** | Candidate invite token as `Authorization: Bearer <inviteToken>`. Rejects expired tokens and `COMPLETED`/`DECIDED` applications. | `auth/guards/candidate-token.guard.ts` |
+| **Token in path** | Candidate invite token in the URL (`/interviews/access/:token`), the only candidate credential. Rejects unknown and expired tokens; finished interviews stay readable so the portal can show the completed state and transcript. No session needed. | `interviews/guards/candidate-token.guard.ts` |
 | **Internal** | `Authorization: Internal <INTERNAL_SERVICE_SECRET>`. Used only by ai-service. | `internal/guards/internal-service.guard.ts` |
 | **None** | Public. | `@AllowAnonymous()` |
 
