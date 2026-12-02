@@ -136,7 +136,7 @@ All routes run `PermissionsGuard`; only the decision routes declare a permission
 | POST | `/api/interviews/:interviewId/start` | Session + permission | `interview:manage` | Start the interview (`NOT_STARTED` → `IN_PROGRESS`). |
 | GET | `/api/interviews/:interviewId/current` | Session + permission | `interview:review` | Current stage and question. |
 | POST | `/api/interviews/:interviewId/answers` | Session + permission | `interview:manage` | Submit an answer to the current question; advances question/stage/interview. |
-| POST | `/api/interviews/:interviewId/answers/:answerId/evaluate` | Session + permission | `interview:evaluate` | Score one answer with the backend's built-in `mock-evaluator-v1` (length-based, not an LLM). |
+| POST | `/api/interviews/:interviewId/answers/:answerId/evaluate` | Session + permission | `interview:evaluate` | Score one answer with the backend's built-in `mock-evaluator-v1` (length-based, not an LLM). 409 if the question already has a score: the mock never replaces the ai-service's two-model score, while the ai-service's upsert does replace a mock score. |
 | POST | `/api/interviews/:interviewId/conversation` | Session + permission | `interview:manage` | Create the conversation for the interview. |
 | POST | `/api/interviews/:interviewId/conversation/messages` | Session + permission | `interview:manage` | Append a message. |
 | GET | `/api/interviews/:interviewId/conversation` | Session + permission | `interview:review` | Full conversation with messages. |

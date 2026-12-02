@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -655,6 +656,26 @@ export class InterviewsService {
 
     if (existingEvaluation) {
       throw new BadRequestException('Answer has already been evaluated');
+    }
+
+    // This is the built-in `mock-evaluator-v1` (it scores by answer length),
+    // not a model. Scores are unique per application and question, and the
+    // ai-service upserts the real two-model score, so the mock never
+    // overwrites one: a question that already has a score answers 409.
+    const existingScore = await this.prisma.score.findUnique({
+      where: {
+        applicationId_questionVersionId: {
+          applicationId: answer.interviewSession.applicationId,
+          questionVersionId: answer.questionVersionId,
+        },
+      },
+      select: { id: true },
+    });
+
+    if (existingScore) {
+      throw new ConflictException(
+        'This question already has a score; the mock evaluator does not replace it',
+      );
     }
 
     const criteria = answer.questionVersion.rubricCriteria;
