@@ -76,10 +76,9 @@ options and rubric criteria into the `*Version` tables in one transaction. After
   always shows the exact question and rubric the candidate was asked.
 - Publishing again creates v2; jobs pinned to v1 keep v1.
 
-One exception: `DELETE /api/pipelines/:id` hard-deletes the pipeline, and `PipelineVersion`
-cascades from `Pipeline`. If no interview uses the version, the delete goes through and the
-job's `pipelineVersionId` is set to null. If an interview stage references it, the restrict on
-`InterviewStage` blocks the delete.
+`PipelineVersion` cascades from `Pipeline` in the schema, so `DELETE /api/pipelines/:id` guards it:
+the delete returns 409 if the pipeline has any published version or any job attached. Only a
+pipeline that was never published and isn't used by a job can be deleted.
 
 ## Enums
 

@@ -61,7 +61,7 @@ for the exact paths.
 | POST | `/api/pipelines/:id/publish` | Session + permission | `pipeline:update` | Freeze the draft into a new `PipelineVersion` (v1, v2, …). |
 | GET | `/api/pipelines/:id/versions` | Session + permission | `pipeline:view` | List published versions with stage, question and job counts. |
 | PATCH | `/api/pipelines/:id` | Session + permission | `pipeline:update` | Update the draft pipeline. |
-| DELETE | `/api/pipelines/:id` | Session + permission | `pipeline:delete` | Delete the pipeline. |
+| DELETE | `/api/pipelines/:id` | Session + permission | `pipeline:delete` | Delete a never-published pipeline no job uses; 409 otherwise. |
 
 ### Pipeline stages — `PipelineStagesController`
 

@@ -205,7 +205,11 @@ export function PipelineBuilder({ pipelineId }: { pipelineId: string }) {
                   </DropdownMenuItem>
                 }
                 title="Delete this pipeline?"
-                description="The draft is removed. This fails if a job still uses one of its versions."
+                description={
+                  latest
+                    ? "Published pipelines can't be deleted: jobs and interviews depend on their frozen versions."
+                    : "The draft is removed. This fails if a job is attached to it."
+                }
                 confirmLabel="Delete"
                 destructive
                 onConfirm={removePipeline}

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePipelineDto } from './dto/create-pipeline.dto';
 import { UpdatePipelineDto } from './dto/update-pipeline.dto';
@@ -81,16 +85,36 @@ export class PipelinesService {
     });
   }
 
+  /**
+   * Delete a draft-only pipeline. Published versions are the frozen snapshot
+   * that jobs and interviews point at, and they cascade from the pipeline, so
+   * a pipeline that was ever published, or that a job uses, is never deleted.
+   */
   async remove(organizationId: string, id: string) {
     const pipeline = await this.prisma.pipeline.findFirst({
       where: {
         id,
         organizationId,
       },
+      include: {
+        _count: { select: { versions: true, jobPostings: true } },
+      },
     });
 
     if (!pipeline) {
       throw new NotFoundException('Pipeline not found');
+    }
+
+    if (pipeline._count.versions > 0) {
+      throw new ConflictException(
+        'This pipeline has published versions, which jobs and interviews depend on, so it cannot be deleted.',
+      );
+    }
+
+    if (pipeline._count.jobPostings > 0) {
+      throw new ConflictException(
+        'This pipeline is attached to a job. Remove it from the job before deleting it.',
+      );
     }
 
     await this.prisma.pipeline.delete({
