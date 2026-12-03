@@ -1,6 +1,6 @@
 # Voice interviews: plan
 
-_Status (2026-12-02): **days 1–2 done**, days 3–4 open._ The marketing pricing page sells a **Screening +
+_Status (2026-12-03): **days 1–3 done**, day 4 (hardening) open._ The marketing pricing page sells a **Screening +
 Voice** plan with "voice-based interviews". The product doesn't have them yet. This plan adds them.
 
 ## What we're building
@@ -129,13 +129,44 @@ Deviation from this plan, recorded: the provenance lives on `Answer.metadata` ra
 `Message.metadata`. The review screen reads answers, and the badge has to be beside the answer — putting
 the provenance on the chat message would have meant a second query and matching on text.
 
+## Day 3 — done in code (2026-12-03)
+
+- **Proxies** (the ai-service has no CORS): `POST /api/interview/:id/voice/transcribe` (multipart, forwards
+  `X-Interview-Token`) and `POST /api/interview/:id/voice/speak` (returns the audio bytes and their type).
+- **`src/components/voice.tsx`:**
+  - `MicCheck` — the consent line ("your answers are transcribed… the audio isn't stored"), a real
+    permission request, a **live input meter** so a muted system input is visible before the first
+    question, "Sounds good — start", and "Type instead" beside it. It calls
+    `POST /interviews/access/:token/voice-consent` so the consent is an audit fact, not UI state. It
+    renders on the intro **and** in chat, because a refresh lands mid-interview and a voice candidate
+    must not silently lose the record button.
+  - `RecordButton` — MediaRecorder with the browser's best MIME (webm/opus, mp4 for Safari), a live
+    `Stop · 0:42` timer, **Space** to start/stop *only when the composer isn't focused*, upload, and the
+    transcript placed in the composer for the candidate to confirm, edit or re-record. Every failure
+    ends with "type this answer instead".
+  - `ListenButton` — speaks the interviewer's question, tries autoplay for the newest one, and stays as
+    the replay path. An autoplay refusal is deliberately silent: the question is on screen as text.
+- **Typing never goes away:** the composer is unchanged, and a job in `TEXT` mode renders none of this.
+
+**Verified:** in a browser — the intro and chat mic-check card with its consent copy, "Turn on
+microphone" → the ready state with "Sounds good — start", the chat controls (`Listen`, `Speak`,
+"Press Space to record"), and a live recording timer (`Stop · 0:02`); a mid-interview refresh resumes the
+chat with progress intact. Through the portal's own proxies with a real 2.5 s webm: `/voice/transcribe`
+returned a transcript (14,781 bytes) and `/voice/speak` returned a 2.24 s WAV.
+
+**Not yet verified — and this is the day's remaining gap:** a *real microphone's* blob reaching the
+transcript in-browser, plus Firefox and Safari. This machine has no input device, and a synthetic
+`AudioContext` stream records zero bytes — which, usefully, exercised the new "that recording was too
+short to transcribe" path. The day-3 "done when" (a full interview by voice on three browsers, desktop
+and phone) needs a real mic; nothing in the code is waiting on it.
+
 ## Schedule (4 days)
 
 | Day | Goal | Done when |
 |---|---|---|
 | 1 | ✅ **done** — speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
 | 2 | ✅ **done** — backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
-| 3 | Portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) |
+| 3 | ✅ **done in code, partially verified** — portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) — still needs a machine with a microphone; see the day-3 note |
 | 4 | Hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
 
 ## Risks

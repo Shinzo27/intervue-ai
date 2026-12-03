@@ -13,10 +13,13 @@ what is done, what is open, and the decisions already made, so no chat history i
 - **Checks last run green (2026-12-02):** backend lint 0 problems; backend unit tests 17 suites /
   103 tests; backend e2e 6/6; ai-service tests 77; Postman API collection 56/56; interviewer e2e
   script all pass; dashboard, portal, marketing and `@repo/ui` lint clean.
-- **Voice interviews: days 1–2 of 4 done** (2026-12-02). Speech providers and transcribe/speak routes in
+- **Voice interviews: days 1–3 of 4 done** (2026-12-03). Speech providers and transcribe/speak routes in
   `services/ai-service/src/speech/`; `InterviewMode` (migration 14), transcript answers, consent and
-  transcription audit events, and the dashboard job form + "Spoken" badge. Days 3–4 (portal voice UI,
-  hardening) are next. Details in [voice-interviews-plan.md](voice-interviews-plan.md).
+  transcription audit events, the dashboard job form + "Spoken" badge, and the candidate-portal voice UI
+  (mic check with consent and a live level, record → transcribe → confirm, question read aloud, typing
+  always available). **Day 4 — hardening — is next**, and the day-3 "done when" still needs a real
+  microphone and the other two browsers. Details in
+  [voice-interviews-plan.md](voice-interviews-plan.md).
 - **Docs written:** [api.md](api.md), [architecture.md](architecture.md), [database.md](database.md),
   [walkthrough.md](walkthrough.md), [voice-interviews-plan.md](voice-interviews-plan.md).
   [master-note.md](master-note.md) is historical design intent; §73's "remaining work" is built.
@@ -52,10 +55,10 @@ All eight open bugs (#24–#31) were fixed, each in its own commit, and checked 
 
 ## Next work, in suggested order
 
-1. **Voice interviews — day 3**: the candidate-portal voice UI — mic check with the consent line, the
-   read-aloud question with captions and replay, record → transcribe → confirm → send, and the typed
-   fallback on every question. Days 1–2 (providers, routes, `interviewMode`, transcript answers, audit,
-   dashboard) are done; schedule in [voice-interviews-plan.md](voice-interviews-plan.md).
+1. **Voice interviews — day 4**: limits (3 min / 10 MB per answer), per-interview rate limits, spend
+   logging, an accessibility pass on the voice screens, pricing copy, and Postman cases for the voice
+   routes. Days 1–3 are done; the parts of day 3's "done when" that need a real microphone and
+   Firefox/Safari are still open. Schedule: [voice-interviews-plan.md](voice-interviews-plan.md).
 2. Gaps listed in [walkthrough.md](walkthrough.md) §7 (per-organization settings, file storage, faster image builds).
 3. Optional: give the three reserved statuses behaviour (`ARCHIVED` for superseded pipeline versions,
    `ABANDONED` for timed-out interviews, `SKIPPED` for skipped stages), or drop them with a migration.
