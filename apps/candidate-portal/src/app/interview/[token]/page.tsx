@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
+  Mic,
   Link2Off,
   MessageSquareText,
   RefreshCw,
@@ -23,11 +24,14 @@ import { Field } from "@repo/ui/field";
 import { Progress } from "@repo/ui/progress";
 import { Spinner } from "@repo/ui/spinner";
 import { ThemeToggle } from "@repo/ui/theme-toggle";
+import { ListenButton, MicCheck, RecordButton } from "@/components/voice";
+
+type InterviewMode = "TEXT" | "VOICE" | "CHOICE";
 
 interface Access {
   interviewId: string;
   candidate: { name: string };
-  job: { title: string };
+  job: { title: string; interviewMode?: InterviewMode };
   status: string;
   currentStage: { id: string; order: number; status: string } | null;
 }
@@ -96,6 +100,12 @@ export default function InterviewPage() {
   const [busy, setBusy] = useState(false);
   const [streamingId, setStreamingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /**
+   * Voice is offered only when the job allows it, and it is never required.
+   * Null means "not decided yet": the mode picks the default, and the candidate
+   * can opt into text (or back) at any point without an effect racing the load.
+   */
+  const [voiceChoice, setVoiceChoice] = useState<"ready" | "text" | null>(null);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -301,6 +311,10 @@ export default function InterviewPage() {
     );
   }
 
+  const mode = access?.job.interviewMode ?? "TEXT";
+  const voice: "check" | "ready" | "text" =
+    voiceChoice ?? (mode === "TEXT" ? "text" : "check");
+  const lastAiId = [...bubbles].reverse().find((b) => b.role === "ai")?.id ?? null;
   const total = progress?.totalQuestions ?? 0;
   const answered = progress?.answeredQuestions ?? 0;
   const firstName = access?.candidate.name.split(" ")[0] ?? "";
@@ -353,6 +367,23 @@ export default function InterviewPage() {
               The AI scores answers against the company&apos;s criteria; the hiring team makes the decision.
             </InfoTile>
           </ul>
+          {mode !== "TEXT" && voice === "text" && (
+            <div className="mt-6">
+              <Button variant="ghost" size="sm" onClick={() => setVoiceChoice(null)}>
+                <Mic className="size-3.5" aria-hidden /> Use my voice instead
+              </Button>
+            </div>
+          )}
+          {mode !== "TEXT" && voice === "check" && (
+            <div className="mt-6">
+              <MicCheck
+                token={token}
+                interviewId={access.interviewId}
+                onReady={() => setVoiceChoice("ready")}
+                onUseText={() => setVoiceChoice("text")}
+              />
+            </div>
+          )}
           <StartForm busy={busy} error={error} onStart={begin} />
         </main>
       )}
@@ -369,14 +400,26 @@ export default function InterviewPage() {
                     <span className="h-px flex-1 bg-border" />
                   </div>
                 ) : (
-                  <ChatBubble
-                    key={bubble.id}
-                    role={bubble.role === "ai" ? "ai" : "candidate"}
-                    author={bubble.role === "ai" ? "Interviewer" : "You"}
-                    streaming={bubble.id === streamingId}
-                  >
-                    {bubble.text}
-                  </ChatBubble>
+                  <div key={bubble.id}>
+                    <ChatBubble
+                      role={bubble.role === "ai" ? "ai" : "candidate"}
+                      author={bubble.role === "ai" ? "Interviewer" : "You"}
+                      streaming={bubble.id === streamingId}
+                    >
+                      {bubble.text}
+                    </ChatBubble>
+                    {/* Voice mode reads the question aloud; the button is the
+                        replay path, and it is the only path when the browser
+                        refuses to autoplay. */}
+                    {bubble.role === "ai" && mode !== "TEXT" && access && (
+                      <ListenButton
+                        token={token}
+                        interviewId={access.interviewId}
+                        text={bubble.text}
+                        autoplay={voice === "ready" && bubble.id === lastAiId}
+                      />
+                    )}
+                  </div>
                 ),
               )}
               {busy && streamingId === null && phase === "chat" && <TypingIndicator />}
@@ -389,6 +432,25 @@ export default function InterviewPage() {
             <div className="sticky bottom-0 z-20 border-t border-border bg-bg/95 backdrop-blur-sm">
               <div className="mx-auto max-w-3xl space-y-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
                 {error && <Alert variant="danger" title={error} />}
+                {/* A refresh mid-interview lands in chat, not the intro: the mic
+                    check has to be reachable from here too, or a voice candidate
+                    would silently lose the record button. */}
+                {voice === "check" && access && mode !== "TEXT" && (
+                  <MicCheck
+                    token={token}
+                    interviewId={access.interviewId}
+                    onReady={() => setVoiceChoice("ready")}
+                    onUseText={() => setVoiceChoice("text")}
+                  />
+                )}
+                {voice === "ready" && access && (
+                  <RecordButton
+                    token={token}
+                    interviewId={access.interviewId}
+                    disabled={busy}
+                    onTranscript={(text) => setDraft((current) => (current ? `${current} ${text}` : text))}
+                  />
+                )}
                 <Composer
                   aria-label="Your answer"
                   placeholder="Type your answer…"
