@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsIn, IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
 
 export class SubmitInternalAnswerDto {
   /**
@@ -12,4 +12,17 @@ export class SubmitInternalAnswerDto {
   @IsString()
   @IsNotEmpty()
   content: string;
+
+  /**
+   * TEXT (typed by the candidate) or TRANSCRIPT (confirmed speech). The voice
+   * flow passes TRANSCRIPT; everything else keeps the text default.
+   */
+  @IsIn(['TEXT', 'TRANSCRIPT'])
+  @IsOptional()
+  type?: 'TEXT' | 'TRANSCRIPT';
+
+  /** Spoken provenance: { mode: 'voice', durationMs, provider }. Never audio. */
+  @IsObject()
+  @IsOptional()
+  metadata?: Record<string, unknown>;
 }

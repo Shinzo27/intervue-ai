@@ -34,6 +34,7 @@ export class JobPostingsService {
         organizationId,
         createdById: userId,
         pipelineId: dto.pipelineId,
+        interviewMode: dto.interviewMode,
       },
       include: {
         pipeline: true,
@@ -177,6 +178,7 @@ export class JobPostingsService {
         title: dto.title,
         description: dto.description,
         pipelineId: dto.pipelineId,
+        interviewMode: dto.interviewMode,
       },
       include: {
         pipeline: true,

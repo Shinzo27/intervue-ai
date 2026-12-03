@@ -129,6 +129,7 @@ model JobPosting {
   pipelineId        String?
   pipelineVersionId String?
   status            JobPostingStatus @default(DRAFT)
+  interviewMode     InterviewMode    @default(TEXT)
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
   applications      Application[]
@@ -462,6 +463,13 @@ model Answer {
   type    AnswerType
   content String
 
+  /**
+   * Provenance for spoken answers: { mode: "voice", durationMs, provider }.
+   * Lives on the answer rather than the chat message because the review screen
+   * reads answers, and the "Spoken" badge has to be right there.
+   */
+  metadata Json?
+
   submittedAt DateTime @default(now())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -526,6 +534,18 @@ enum JobPostingStatus {
   DRAFT
   PUBLISHED
   CLOSED
+}
+
+/**
+ * How a candidate may answer this job's interview (voice-interviews-plan.md).
+ * TEXT is the default so every existing posting keeps its behaviour; CHOICE
+ * lets the candidate decide per interview, and typing is always available
+ * either way.
+ */
+enum InterviewMode {
+  TEXT
+  VOICE
+  CHOICE
 }
 
 enum PipelineStatus {

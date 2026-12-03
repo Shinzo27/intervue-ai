@@ -5,10 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  AuditActorType,
   InterviewSessionStatus,
   Application,
   Candidate,
   JobPosting,
+  Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { InterviewNotificationsService } from '../queue/interview-notifications.service';
@@ -230,6 +232,9 @@ export class InterviewsService {
       },
       job: {
         title: application.jobPosting.title,
+        // The portal needs this before the first question: it decides whether
+        // to show the mic check, the "candidate's choice" prompt, or text only.
+        interviewMode: application.jobPosting.interviewMode,
       },
       status: interview.status,
       currentStage: interview.currentStage
@@ -465,9 +470,13 @@ export class InterviewsService {
           interviewSessionId: interviewId,
           interviewStageId: interview.currentStage!.id,
           questionVersionId: dto.questionId,
-          // A multiple-choice answer is the chosen option; anything else is text.
-          type: question.type === 'MCQ' ? 'OPTION' : 'TEXT',
+          // A multiple-choice answer is the chosen option. Otherwise the caller
+          // says whether this was typed (TEXT) or a confirmed speech transcript
+          // (TRANSCRIPT) — the voice flow must not be recorded as typing.
+          type:
+            question.type === 'MCQ' ? 'OPTION' : (dto.type ?? 'TEXT'),
           content: dto.content,
+          metadata: (dto.metadata ?? undefined) as Prisma.InputJsonValue,
         },
       });
 
@@ -852,6 +861,73 @@ export class InterviewsService {
    * An interview with no conversation yet returns an empty list, so a fresh
    * candidate resumes cleanly rather than getting a 404.
    */
+  /**
+   * Records the candidate's transcription consent as an audit fact.
+   *
+   * Idempotent: the mic-check screen calls this on every visit, and a second
+   * consent is not a second event. Audio is never stored in v1, so this is the
+   * only durable trace that the candidate was told what happens to their voice.
+   */
+  async recordVoiceConsent(interviewId: string, organizationId: string) {
+    const interview = await this.prisma.interviewSession.findFirst({
+      where: { id: interviewId, application: { organizationId } },
+      select: {
+        id: true,
+        status: true,
+        applicationId: true,
+        application: {
+          select: { id: true, candidateId: true, organizationId: true },
+        },
+      },
+    });
+
+    if (!interview) {
+      throw new NotFoundException('Interview session not found');
+    }
+
+    if (interview.status !== InterviewSessionStatus.IN_PROGRESS) {
+      throw new ConflictException(
+        'Voice consent can only be recorded for an interview in progress',
+      );
+    }
+
+    const existing = await this.prisma.auditLog.findFirst({
+      where: {
+        organizationId: interview.application.organizationId,
+        action: 'interview.voice_consent_given',
+        entityType: 'InterviewSession',
+        entityId: interview.id,
+      },
+      select: { id: true, createdAt: true },
+    });
+
+    if (existing) {
+      return { recorded: false, recordedAt: existing.createdAt };
+    }
+
+    // Candidates have no account, so the actor is the system acting on their
+    // behalf — the candidate id in metadata is what identifies who consented.
+    const event = await this.prisma.auditLog.create({
+      data: {
+        organizationId: interview.application.organizationId,
+        actorType: AuditActorType.SYSTEM,
+        actorId: interview.application.candidateId,
+        action: 'interview.voice_consent_given',
+        entityType: 'InterviewSession',
+        entityId: interview.id,
+        metadata: {
+          applicationId: interview.applicationId,
+          candidateId: interview.application.candidateId,
+          audioStored: false,
+          transcriptStored: true,
+        },
+      },
+      select: { id: true, createdAt: true },
+    });
+
+    return { recorded: true, recordedAt: event.createdAt };
+  }
+
   async getCandidateTranscript(interviewId: string, organizationId: string) {
     const interview = await this.prisma.interviewSession.findFirst({
       where: {

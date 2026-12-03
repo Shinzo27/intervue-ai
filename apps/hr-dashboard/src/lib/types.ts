@@ -23,11 +23,15 @@ export interface Application {
   };
 }
 
+/** How this job's interview may be answered. Typing is always available. */
+export type InterviewMode = "TEXT" | "VOICE" | "CHOICE";
+
 export interface Job {
   id: string;
   title: string;
   description?: string | null;
   status: string;
+  interviewMode?: InterviewMode;
   createdAt: string;
   publishedAt?: string | null;
   pipelineId?: string | null;

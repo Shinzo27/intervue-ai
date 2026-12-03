@@ -16,10 +16,11 @@ import {
 import { Field } from "@repo/ui/field";
 import { Input, Textarea } from "@repo/ui/input";
 import { Select } from "@repo/ui/select";
+import { RadioGroup } from "@repo/ui/radio-group";
 import { toast } from "@repo/ui/toast";
 import { apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
-import type { PipelineSummary } from "@/lib/types";
+import type { InterviewMode, PipelineSummary } from "@/lib/types";
 
 interface CreateJobDialogProps {
   open: boolean;
@@ -30,6 +31,7 @@ interface CreateJobDialogProps {
 export function CreateJobDialog({ open, onOpenChange, pipelines }: CreateJobDialogProps) {
   const router = useRouter();
   const [pipelineId, setPipelineId] = useState<string>("");
+  const [interviewMode, setInterviewMode] = useState<InterviewMode>("TEXT");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -46,6 +48,7 @@ export function CreateJobDialog({ open, onOpenChange, pipelines }: CreateJobDial
           title: String(form.get("title")).trim(),
           ...(description ? { description } : {}),
           ...(pipelineId ? { pipelineId } : {}),
+          interviewMode,
         }),
       });
       toast.success("Job created", "It's a draft until you publish it.");
@@ -82,6 +85,32 @@ export function CreateJobDialog({ open, onOpenChange, pipelines }: CreateJobDial
                 placeholder={pipelines.length ? "Choose a pipeline" : "No pipelines yet"}
                 disabled={pipelines.length === 0}
                 options={pipelines.map((p) => ({ value: p.id, label: p.name }))}
+              />
+            </Field>
+            <Field
+              label="Interview mode"
+              hint="Candidates can always type instead, whatever you choose."
+            >
+              <RadioGroup
+                value={interviewMode}
+                onValueChange={(value) => setInterviewMode(value as InterviewMode)}
+                options={[
+                  {
+                    value: "TEXT",
+                    label: "Text",
+                    description: "Candidates type every answer.",
+                  },
+                  {
+                    value: "VOICE",
+                    label: "Voice",
+                    description: "Questions are read aloud and candidates speak; answers arrive as transcripts.",
+                  },
+                  {
+                    value: "CHOICE",
+                    label: "Candidate's choice",
+                    description: "Candidates pick text or voice when they open the interview.",
+                  },
+                ]}
               />
             </Field>
           </DialogBody>

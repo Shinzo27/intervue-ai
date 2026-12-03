@@ -1,6 +1,6 @@
 # Voice interviews: plan
 
-_Status (2026-12-02): **day 1 done**, days 2–4 open._ The marketing pricing page sells a **Screening +
+_Status (2026-12-02): **days 1–2 done**, days 3–4 open._ The marketing pricing page sells a **Screening +
 Voice** plan with "voice-based interviews". The product doesn't have them yet. This plan adds them.
 
 ## What we're building
@@ -107,12 +107,34 @@ guards landed here rather than on day 4, because a route that decodes audio with
 thing that should never exist for a day. Duration caps, per-interview rate limits and spend logging stay
 on day 4, where the plan puts them.
 
+## Day 2 — done (2026-12-02)
+
+- **Schema, migration 14** (`20261202183000_voice_interview_mode`): `InterviewMode` (`TEXT | VOICE |
+  CHOICE`) on `JobPosting`, default `TEXT` so every existing posting keeps its behaviour; and
+  `Answer.metadata` (JSONB) for spoken provenance.
+- **Contract:** `interviewMode` on job create/update (validated enum), returned by the job endpoints,
+  and on the candidate payload (`job.interviewMode`) so the portal can choose mic check, the
+  "your choice" prompt, or text-only before the first question.
+- **Transcript answers:** the internal answer DTO takes `type` (`TEXT | TRANSCRIPT`) and `metadata`, and
+  `submitAnswer` persists them. Before this, every answer was rewritten to `TRANSCRIPT` after the fact,
+  which made the review screen call a typed answer "spoken" — that blanket rewrite is gone.
+- **Audit:** `interview.voice_consent_given` (`POST /interviews/access/:token/voice-consent`, idempotent:
+  a second visit is not a second consent, and `409` unless the interview is in progress) and
+  `answer.transcribed` (written when a `TRANSCRIPT` answer lands, carrying provider and duration, never
+  the audio).
+- **Dashboard:** interview-mode radio in the new-job dialog, a mode column in the job list, a badge on
+  the job page, and a "Spoken · 12s · openai" line on transcript answers in the review screen.
+
+Deviation from this plan, recorded: the provenance lives on `Answer.metadata` rather than
+`Message.metadata`. The review screen reads answers, and the badge has to be beside the answer — putting
+the provenance on the chat message would have meant a second query and matching on text.
+
 ## Schedule (4 days)
 
 | Day | Goal | Done when |
 |---|---|---|
 | 1 | ✅ **done** — speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
-| 2 | Backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
+| 2 | ✅ **done** — backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
 | 3 | Portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) |
 | 4 | Hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
 

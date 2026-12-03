@@ -10,6 +10,15 @@ import { EmptyState } from "@repo/ui/empty-state";
 import { Input } from "@repo/ui/input";
 import { PageHeader } from "@repo/ui/page-header";
 import { StatusPill } from "@repo/ui/status-pill";
+import { Mic } from "lucide-react";
+import type { InterviewMode } from "@/lib/types";
+
+/** Short, scannable labels; the dialog explains what each one means. */
+const INTERVIEW_MODE_LABEL: Record<InterviewMode, string> = {
+  TEXT: "Text",
+  VOICE: "Voice",
+  CHOICE: "Choice",
+};
 import { FilterTabs } from "@repo/ui/tabs";
 import { CreateJobDialog } from "@/components/jobs/create-job-dialog";
 import { apiFetch } from "@/lib/api";
@@ -65,6 +74,21 @@ export default function JobsPage() {
       ),
     },
     { key: "status", header: "Status", sortValue: (job) => job.status, cell: (job) => <StatusPill status={job.status} /> },
+    {
+      key: "interviewMode",
+      header: "Interview",
+      hideBelow: "lg",
+      sortValue: (job) => job.interviewMode ?? "TEXT",
+      cell: (job) => {
+        const mode = job.interviewMode ?? "TEXT";
+        return (
+          <span className="flex items-center gap-1.5 text-[13px] text-muted-fg">
+            {mode === "VOICE" ? <Mic className="size-3.5" aria-hidden /> : null}
+            {INTERVIEW_MODE_LABEL[mode]}
+          </span>
+        );
+      },
+    },
     {
       key: "pipeline",
       header: "Pipeline",

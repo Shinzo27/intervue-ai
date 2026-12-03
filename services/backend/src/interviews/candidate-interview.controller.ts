@@ -41,6 +41,28 @@ export class CandidateInterviewController {
   }
 
   /**
+   * Records that the candidate agreed to their answers being transcribed.
+   *
+   * The consent is an audit fact, not UI state: it is written before the mic
+   * opens and survives the interview, so "we told them" is answerable later.
+   * Audio is never stored (voice plan, v1), which is what makes this consent
+   * narrow enough to state in one line on the mic-check screen.
+   */
+  @Post(':token/voice-consent')
+  async voiceConsent(@Req() request: CandidateRequest) {
+    const context = request.candidateInterview;
+
+    if (!context) {
+      throw new Error('Candidate interview context missing');
+    }
+
+    return this.interviewsService.recordVoiceConsent(
+      context.interviewId,
+      context.organizationId,
+    );
+  }
+
+  /**
    * The candidate's own conversation so far — used to restore the chat after
    * a refresh (master-note §49: progress is never lost). No internal
    * metadata, no scoring, no other candidate's data: the token scopes it.

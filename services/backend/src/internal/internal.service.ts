@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   AIEvaluation,
+  AuditActorType,
   EvaluationStatus,
   InterviewSessionStatus,
   Prisma,
@@ -527,8 +528,11 @@ export class InternalService {
 
   /**
    * Delegates to the proven runtime answer flow (validation, duplicate
-   * protection, question → stage → interview progression). Answer type is
-   * TRANSCRIPT — the conversational interviewer persists candidate speech.
+   * protection, question → stage → interview progression).
+   *
+   * The caller states the answer type: the interviewer agent sends TRANSCRIPT
+   * for a confirmed speech transcript and TEXT for a typed answer. Recording
+   * every answer as TRANSCRIPT made the review screen claim typing was speech.
    */
   async submitAnswer(interviewId: string, dto: SubmitInternalAnswerDto) {
     // Service-to-service call: InternalServiceGuard already authenticated the
@@ -548,15 +552,29 @@ export class InternalService {
       {
         questionId: dto.questionId,
         content: dto.content,
+        type: dto.type,
+        metadata: dto.metadata,
       },
       interview.application.organizationId,
     );
 
     const answerId = (result as { answer?: { id?: string } }).answer?.id;
-    if (answerId) {
-      await this.prisma.answer.update({
-        where: { id: answerId },
-        data: { type: 'TRANSCRIPT' },
+
+    // Spoken answers leave a trail that says so — and says which provider
+    // transcribed them, never what was said twice.
+    if (answerId && dto.type === 'TRANSCRIPT') {
+      await this.createAuditEvent({
+        organizationId: interview.application.organizationId,
+        actorType: AuditActorType.AI,
+        actorId: 'ai-service',
+        action: 'answer.transcribed',
+        entityType: 'Answer',
+        entityId: answerId,
+        metadata: {
+          interviewId,
+          provider: (dto.metadata?.provider as string | undefined) ?? null,
+          durationMs: (dto.metadata?.durationMs as number | undefined) ?? null,
+        },
       });
     }
 

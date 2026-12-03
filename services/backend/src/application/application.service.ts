@@ -325,6 +325,9 @@ export class ApplicationService {
                   type: answer.type,
                   content: answer.content,
                   submittedAt: answer.submittedAt,
+                  // Spoken provenance — the review screen's "Spoken" badge and
+                  // its duration read this.
+                  metadata: answer.metadata,
                 }
               : null,
             score: score

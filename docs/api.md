@@ -202,6 +202,7 @@ candidate portal reaches the interviewer routes through its own same-origin prox
 | POST | `/interviews/:id/start` | `X-Interview-Token` | Opening turn. Idempotent: re-asks the current question if the conversation already exists. |
 | POST | `/interviews/:id/chat` | `X-Interview-Token` | One candidate turn (`{ content }`), JSON reply. |
 | POST | `/interviews/:id/chat/stream` | `X-Interview-Token` | Same turn as SSE: `start` → `delta` → `done` (or `error`). |
+| POST | `/interviews/access/:token/voice-consent` | Token in path | Records that the candidate agreed to transcription; idempotent, `409` unless the interview is `IN_PROGRESS`. Writes `interview.voice_consent_given` with `audioStored: false`. |
 | POST | `/interviews/:id/transcribe` | `X-Interview-Token` | Voice answer: `multipart/form-data` field `audio` (webm, ogg, mp4/m4a, mp3, wav; 10 MB cap) → `{ ok, transcript: { text, durationMs, provider, model, mime, bytes } }`. `409` unless the interview is `IN_PROGRESS`, `413` too large, `415` not audio. Nothing is stored. |
 | POST | `/interviews/:id/speak` | `X-Interview-Token` | Voice question: `{ text (≤2000 chars), voice? }` → audio bytes (`Content-Type`, `Content-Length`, `X-Speech-Provider`); `409` unless in progress, `501` when the configured provider cannot speak, `429` passes through. |
 | POST | `/mcp` | `Bearer <MCP_HTTP_TOKEN>` (open if unset) | MCP Streamable HTTP endpoint, stateless. 12 tools; see [ai.md](ai.md). |

@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowRight, Ban, Lock, MoreHorizontal, Rocket, Trash2, UserPlus, Users, Workflow } from "lucide-react";
+import { ArrowRight, Ban, Lock, Mic, MoreHorizontal, Rocket, Trash2, UserPlus, Users, Workflow } from "lucide-react";
 import { Alert } from "@repo/ui/alert";
 import { Badge } from "@repo/ui/badge";
 import { Button, IconButton } from "@repo/ui/button";
@@ -116,6 +116,11 @@ export default function JobDetailPage() {
             {job.pipelineVersion && (
               <Badge variant="outline">
                 <Lock /> Pipeline v{job.pipelineVersion.version} frozen
+              </Badge>
+            )}
+            {(job.interviewMode ?? "TEXT") !== "TEXT" && (
+              <Badge variant="outline">
+                <Mic /> {job.interviewMode === "VOICE" ? "Voice interviews" : "Text or voice"}
               </Badge>
             )}
           </>

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AlertTriangle, CheckCircle2, MessageSquareText, Scale, UserCheck, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, MessageSquareText, Mic, Scale, UserCheck, XCircle } from "lucide-react";
 import { AINote, DisagreementBadge, ModelComparison, type ModelRun } from "@repo/ui/ai";
 import { Alert } from "@repo/ui/alert";
 import { Badge } from "@repo/ui/badge";
@@ -42,7 +42,14 @@ interface Question {
   order: number;
   question: string;
   type: string;
-  answer: { id: string; type: string; content: string; submittedAt: string } | null;
+  answer: {
+    id: string;
+    type: string;
+    content: string;
+    submittedAt: string;
+    /** Spoken provenance for TRANSCRIPT answers: { mode, durationMs, provider }. */
+    metadata?: { mode?: string; durationMs?: number; provider?: string } | null;
+  } | null;
   score: { overallScore: number; maxScore: number; reasoning: string | null; criteria: Criterion[] } | null;
 }
 
@@ -236,6 +243,12 @@ function StageStatus({ status }: { status: string }) {
   return <Badge dot>Not started</Badge>;
 }
 
+/** " · 7s" for a recorded answer, empty when the provider reported no duration. */
+function spokenDuration(durationMs?: number): string {
+  if (!durationMs || durationMs < 1000) return "";
+  return ` · ${Math.round(durationMs / 1000)}s`;
+}
+
 function QuestionReview({ question, review }: { question: Question; review: Review }) {
   const { answer, score } = question;
   const runs = answer ? runsFor(review, answer.id) : [];
@@ -256,6 +269,18 @@ function QuestionReview({ question, review }: { question: Question; review: Revi
             <Badge variant={answer ? "warning" : "neutral"}>{answer ? "Not scored" : "Unanswered"}</Badge>
           )}
         </div>
+
+        {answer?.type === "TRANSCRIPT" && (
+          <div className="flex items-center gap-2">
+            <Badge variant="outline">
+              <Mic className="size-3" aria-hidden /> Spoken
+            </Badge>
+            <span className="text-[13px] text-muted-fg">
+              transcribed{spokenDuration(answer.metadata?.durationMs)}
+              {answer.metadata?.provider ? ` · ${answer.metadata.provider}` : ""}
+            </span>
+          </div>
+        )}
 
         <blockquote className="rounded-md border-l-2 border-border-strong bg-surface-2 px-4 py-3 text-[15px] leading-6 text-fg">
           {answer?.content?.trim() ? (
