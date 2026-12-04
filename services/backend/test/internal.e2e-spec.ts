@@ -438,12 +438,16 @@ describe('Internal API (e2e)', () => {
     expect(transcript1.body.messages).toHaveLength(1);
     expect(transcript1.body.messages[0].role).toBe('ASSISTANT');
 
-    // ---- 3. answer Q1 (dup-submit rejected first)
+    // ---- 3. answer Q1 by voice (dup-submit rejected first). The caller states
+    // the answer type: the interviewer agent sends TRANSCRIPT for a spoken
+    // answer and TEXT for a typed one.
     const dupRes = await post(
       `/api/internal/interviews/${interviewId}/answers`,
       {
         questionId: seeded.questionVersionIds[0],
         content: CONTENT_BY_INDEX[0],
+        type: 'TRANSCRIPT',
+        metadata: { mode: 'voice', durationMs: 4200, provider: 'fake' },
       },
     );
     // first submission goes through...
@@ -459,7 +463,7 @@ describe('Internal API (e2e)', () => {
     expect(dupRes2.status).toBe(400);
     expect(dupRes2.body.message).toMatch(/already/i);
 
-    // answers type must be TRANSCRIPT
+    // the spoken answer keeps its type and provenance, and is audited
     const answerRow = await app.get(PrismaService).answer.findFirst({
       where: {
         interviewSessionId: interviewId,
@@ -470,6 +474,15 @@ describe('Internal API (e2e)', () => {
       throw new Error('Q1 answer row not found after submission');
     }
     expect(answerRow.type).toBe('TRANSCRIPT');
+    expect(answerRow.metadata).toEqual({
+      mode: 'voice',
+      durationMs: 4200,
+      provider: 'fake',
+    });
+    const transcribedAudit = await app.get(PrismaService).auditLog.findFirst({
+      where: { action: 'answer.transcribed', entityId: answerRow.id },
+    });
+    expect(transcribedAudit).not.toBeNull();
 
     // progression: current question should now be Q2
     const state2 = await get(`/api/internal/interviews/${interviewId}/state`);
@@ -638,6 +651,14 @@ describe('Internal API (e2e)', () => {
     expect(ans2.status).toBe(201);
     // Internal endpoints bypass the { success, data } envelope (passthrough).
     expect(ans2.body.stageCompleted).toBe(true);
+    // No type given: a typed answer, stored as TEXT.
+    const typedRow = await app.get(PrismaService).answer.findFirst({
+      where: {
+        interviewSessionId: interviewId,
+        questionVersionId: seeded.questionVersionIds[1],
+      },
+    });
+    expect(typedRow?.type).toBe('TEXT');
 
     const state3 = await get(`/api/internal/interviews/${interviewId}/state`);
     expect(state3.body.stage.name).toBe('Project Experience');
