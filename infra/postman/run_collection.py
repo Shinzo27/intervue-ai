@@ -278,7 +278,8 @@ iv2 = data_of(call("Create Interview B", "POST", "/api/interviews",
 interview_id2 = require_id(iv2.get("id"), "interviewIdB")
 call("Start Interview B", "POST", f"/api/interviews/{interview_id2}/start")
 print(f"     secondInterviewId = {interview_id2} (in-progress, 0 answers)")
-print(f"     secondInviteToken = {inv2_data.get('inviteToken') or (inv2_data.get('application') or {}).get('inviteToken', '')}")
+token2 = inv2_data.get("inviteToken") or (inv2_data.get("application") or {}).get("inviteToken", "")
+print(f"     secondInviteToken = {token2}")
 
 # ------------------------- application C: unscored, used for the decision guard
 
@@ -392,6 +393,68 @@ cross_call("Outsider activates own org", "POST", "/api/auth/organization/set-act
 cross_call("Outsider override is denied (cross-org)", "POST",
            f"/api/interviews/{interview_id3}/decision/override",
            body={"newOutcome": "PASS", "reason": "not my decision"}, expect=(404, 403))
+
+# ------------------------------------------------------- voice (ai-service)
+# The speech routes live on the ai-service. Interview B is IN_PROGRESS and
+# token2 is its invite token, the credential these routes require.
+
+AI_BASE = os.environ.get("INTERVUE_AI_URL", "http://localhost:3100").rstrip("/")
+
+
+def wav_tone(ms=500, rate=16000):
+    """A short 16-bit mono WAV: enough for the transcribe route to accept."""
+    import math
+    import struct
+    n = rate * ms // 1000
+    pcm = b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * 440 * i / rate))) for i in range(n))
+    return (b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " +
+            struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16) + b"data" + struct.pack("<I", len(pcm)) + pcm)
+
+
+def ai_call(name, path, body, content_type, token=None, expect=(200,)):
+    req = urllib.request.Request(f"{AI_BASE}{path}", data=body, method="POST")
+    req.add_header("Content-Type", content_type)
+    if token is not None:
+        req.add_header("X-Interview-Token", token)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            st, ctype, raw = resp.status, resp.headers.get("Content-Type", ""), resp.read()
+    except urllib.error.HTTPError as e:
+        st, ctype, raw = e.code, e.headers.get("Content-Type", ""), e.read()
+    except Exception as e:  # noqa: BLE001 - the service may be down
+        st, ctype, raw = 0, "", str(e).encode()
+    ok = st in expect
+    results.append((name, "POST", path, st, ok))
+    print(f"{'PASS' if ok else 'FAIL'} {st} POST   {name}")
+    return st, ctype, raw
+
+
+def multipart(field, filename, data, mime):
+    boundary = f"----intervue{RUN_TAG}"
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{filename}\"\r\n"
+            f"Content-Type: {mime}\r\n\r\n").encode() + data + f"\r\n--{boundary}--\r\n".encode()
+    return body, f"multipart/form-data; boundary={boundary}"
+
+
+call("Voice consent (token route)", "POST", f"/api/interviews/access/{token2}/voice-consent", expect=(200, 201))
+
+st, ctype, raw = ai_call("Speak a question (audio back)", f"/interviews/{interview_id2}/speak",
+                         json.dumps({"text": "Tell me about a system you designed."}).encode(),
+                         "application/json", token=token2)
+if st == 200 and not ctype.startswith("audio/"):
+    results[-1] = (results[-1][0], "POST", results[-1][2], st, False)
+    print(f"     -> expected audio, got {ctype}")
+
+wav_body, wav_type = multipart("audio", "answer.wav", wav_tone(), "audio/wav")
+st, _, raw = ai_call("Transcribe a recording", f"/interviews/{interview_id2}/transcribe",
+                     wav_body, wav_type, token=token2)
+if st == 200:
+    print(f"     transcript: {json.loads(raw).get('transcript', {}).get('text', '')[:60]}")
+ai_call("Transcribe without a token is refused", f"/interviews/{interview_id2}/transcribe",
+        wav_body, wav_type, token=None, expect=(401,))
+txt_body, txt_type = multipart("audio", "notes.txt", b"not audio", "text/plain")
+ai_call("Transcribe a non-audio file is refused", f"/interviews/{interview_id2}/transcribe",
+        txt_body, txt_type, token=token2, expect=(415,))
 
 # ------------------------------------------------------------------- report
 
