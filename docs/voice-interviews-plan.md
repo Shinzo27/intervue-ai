@@ -160,13 +160,29 @@ transcript in-browser, plus Firefox and Safari. This machine has no input device
 short to transcribe" path. The day-3 "done when" (a full interview by voice on three browsers, desktop
 and phone) needs a real mic; nothing in the code is waiting on it.
 
+**Real-microphone check (2026-12-04, Chrome on Linux, USB microphone):** a 3 s `MediaRecorder` capture
+produced 42,800 bytes of `audio/webm;codecs=opus` with a live signal. Through the portal: Turn on
+microphone → Sounds good → Start interview → Speak → Stop → `/voice/transcribe` 200 → transcript in the
+composer → Send answer, with `/voice/speak` 200 for the question.
+
+It found a real bug that every earlier check missed, because those checks posted audio to the speech
+routes directly: **a spoken answer was stored as `TEXT`**. The portal sent only the text, so the "Spoken"
+badge and the `answer.transcribed` audit event never happened. Fixed in `18df874` (the portal marks a
+recorded draft; the chat routes and the interviewer agent pass `TRANSCRIPT` with `{ mode, durationMs,
+provider }`). Re-run with the real mic: the answer is `TRANSCRIPT`, `durationMs: 3883`,
+`answer.transcribed` written, and the review API returns it. The transcript instruction for the scoring
+prompt (day 1, item 3) had not landed either; added in `be9bbfc`.
+
+**Still unverified:** Firefox and Safari (desktop and phone). Firefox is installed on this machine but
+needs a separate automation path; Safari needs macOS or iOS.
+
 ## Schedule (4 days)
 
 | Day | Goal | Done when |
 |---|---|---|
 | 1 | ✅ **done** — speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
 | 2 | ✅ **done** — backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
-| 3 | ✅ **done in code, partially verified** — portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) — still needs a machine with a microphone; see the day-3 note |
+| 3 | ✅ **done; verified with a real microphone on Chrome** — portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) — Chrome desktop verified 2026-12-04; Firefox and Safari still open |
 | 4 | Hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
 
 ## Risks

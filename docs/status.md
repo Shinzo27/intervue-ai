@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-02._ Start here when picking the project up on a new machine. It records
+_Last updated: 2026-12-04._ Start here when picking the project up on a new machine. It records
 what is done, what is open, and the decisions already made, so no chat history is needed.
 
 ## Where things stand
@@ -17,8 +17,9 @@ what is done, what is open, and the decisions already made, so no chat history i
   `services/ai-service/src/speech/`; `InterviewMode` (migration 14), transcript answers, consent and
   transcription audit events, the dashboard job form + "Spoken" badge, and the candidate-portal voice UI
   (mic check with consent and a live level, record → transcribe → confirm, question read aloud, typing
-  always available). **Day 4 — hardening — is next**, and the day-3 "done when" still needs a real
-  microphone and the other two browsers. Details in
+  always available). **Day 4 — hardening — is next.** The real-microphone check passed on Chrome
+  (2026-12-04) after fixing spoken answers being stored as typed; Firefox and Safari are still
+  unverified. Details in
   [voice-interviews-plan.md](voice-interviews-plan.md).
 - **Docs written:** [api.md](api.md), [architecture.md](architecture.md), [database.md](database.md),
   [walkthrough.md](walkthrough.md), [voice-interviews-plan.md](voice-interviews-plan.md).
