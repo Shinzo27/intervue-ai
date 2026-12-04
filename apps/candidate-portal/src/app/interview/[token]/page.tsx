@@ -24,7 +24,7 @@ import { Field } from "@repo/ui/field";
 import { Progress } from "@repo/ui/progress";
 import { Spinner } from "@repo/ui/spinner";
 import { ThemeToggle } from "@repo/ui/theme-toggle";
-import { ListenButton, MicCheck, RecordButton } from "@/components/voice";
+import { ListenButton, MicCheck, RecordButton, type SpokenInfo } from "@/components/voice";
 
 type InterviewMode = "TEXT" | "VOICE" | "CHOICE";
 
@@ -106,6 +106,9 @@ export default function InterviewPage() {
    * can opt into text (or back) at any point without an effect racing the load.
    */
   const [voiceChoice, setVoiceChoice] = useState<"ready" | "text" | null>(null);
+  // Set while the draft holds a transcript the candidate recorded; cleared when
+  // they clear the box and type instead, so a typed answer is never labelled spoken.
+  const [spoken, setSpoken] = useState<SpokenInfo | null>(null);
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -226,7 +229,9 @@ export default function InterviewPage() {
     const content = draft.trim();
     if (!content || !access || busy) return;
     const myId = push("me", content);
+    const spokenAnswer = spoken;
     setDraft("");
+    setSpoken(null);
     setBusy(true);
     setError(null);
 
@@ -246,7 +251,7 @@ export default function InterviewPage() {
       const res = await fetch(`/api/interview/${access.interviewId}/chat/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json", [TOKEN_HEADER]: token ?? "" },
-        body: JSON.stringify({ content }),
+        body: JSON.stringify(spokenAnswer ? { content, mode: "voice", voice: spokenAnswer } : { content }),
       });
       if (!res.ok || !res.body) throw new Error(`${res.status}`);
 
@@ -287,7 +292,7 @@ export default function InterviewPage() {
       setBusy(false);
       setStreamingId(null);
     }
-  }, [access, busy, draft, finishTurn, push, token]);
+  }, [access, busy, draft, finishTurn, push, spoken, token]);
 
   if (phase === "loading") {
     return (
@@ -448,14 +453,30 @@ export default function InterviewPage() {
                     token={token}
                     interviewId={access.interviewId}
                     disabled={busy}
-                    onTranscript={(text) => setDraft((current) => (current ? `${current} ${text}` : text))}
+                    onTranscript={(text, info) => {
+                      setDraft((current) => (current ? `${current} ${text}` : text));
+                      setSpoken((current) =>
+                        current
+                          ? {
+                              durationMs:
+                                current.durationMs !== null && info.durationMs !== null
+                                  ? current.durationMs + info.durationMs
+                                  : (current.durationMs ?? info.durationMs),
+                              provider: info.provider ?? current.provider,
+                            }
+                          : info,
+                      );
+                    }}
                   />
                 )}
                 <Composer
                   aria-label="Your answer"
                   placeholder="Type your answer…"
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    if (!e.target.value.trim()) setSpoken(null);
+                  }}
                   onSend={send}
                   sending={busy}
                   canSend={draft.trim().length > 0}

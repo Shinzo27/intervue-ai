@@ -167,6 +167,12 @@ export function MicCheck({
 
 type RecordState = "idle" | "recording" | "transcribing";
 
+/** Where a transcript came from, so the answer can be stored as spoken. */
+export interface SpokenInfo {
+  durationMs: number | null;
+  provider: string | null;
+}
+
 export function RecordButton({
   token,
   interviewId,
@@ -176,7 +182,7 @@ export function RecordButton({
   token: string;
   interviewId: string;
   disabled?: boolean;
-  onTranscript: (text: string) => void;
+  onTranscript: (text: string, spoken: SpokenInfo) => void;
 }) {
   const [state, setState] = useState<RecordState>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -204,7 +210,9 @@ export function RecordButton({
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunksRef.current.push(event.data);
       };
+      const startedAt = performance.now();
       recorder.onstop = async () => {
+        const recordedMs = Math.round(performance.now() - startedAt);
         stream.getTracks().forEach((track) => track.stop());
         if (timerRef.current !== null) window.clearInterval(timerRef.current);
         const blob = new Blob(chunksRef.current, { type: mime });
@@ -229,13 +237,17 @@ export function RecordButton({
           });
           const body = (await res.json()) as {
             ok?: boolean;
-            transcript?: { text: string };
+            transcript?: { text: string; durationMs: number | null; provider: string };
             error?: { message: string };
           };
           if (!res.ok || !body.transcript?.text) {
             throw new Error(body.error?.message ?? `Transcription failed (${res.status})`);
           }
-          onTranscript(body.transcript.text);
+          onTranscript(body.transcript.text, {
+            // The provider's duration when it reports one, else the recording's own length.
+            durationMs: body.transcript.durationMs ?? recordedMs,
+            provider: body.transcript.provider ?? null,
+          });
         } catch (e) {
           setError(
             e instanceof Error

@@ -55,6 +55,12 @@ export interface TurnResult {
 
 const HISTORY_TURNS = 6;
 
+/** Provenance of an answer the candidate gave by voice. Never the audio. */
+export interface SpokenAnswer {
+  durationMs: number | null;
+  provider: string | null;
+}
+
 export class InterviewerAgent {
   constructor(private readonly deps: InterviewerDeps) {}
 
@@ -92,11 +98,16 @@ export class InterviewerAgent {
     };
   }
 
-  /** Handle one candidate turn end-to-end. */
+  /**
+   * Handle one candidate turn end-to-end. `spoken` is set when the candidate
+   * answered by voice and confirmed the transcript: the answer is then stored
+   * as a TRANSCRIPT with its provenance, so review shows it as spoken.
+   */
   async handleCandidateMessage(
     interviewId: string,
     content: string,
     traceId: string,
+    spoken?: SpokenAnswer,
   ): Promise<TurnResult> {
     const { client } = this.deps;
 
@@ -142,7 +153,11 @@ export class InterviewerAgent {
       {
         role: 'CANDIDATE',
         content,
-        metadata: { source: 'interviewer-agent', stageId: before.stage?.id ?? null },
+        metadata: {
+          source: 'interviewer-agent',
+          stageId: before.stage?.id ?? null,
+          ...(spoken ? { mode: 'voice' } : {}),
+        },
       },
       traceId,
     );
@@ -173,7 +188,14 @@ export class InterviewerAgent {
 
     const submission = await client.submitAnswer(
       interviewId,
-      { questionId, content },
+      spoken
+        ? {
+            questionId,
+            content,
+            type: 'TRANSCRIPT',
+            metadata: { mode: 'voice', durationMs: spoken.durationMs, provider: spoken.provider },
+          }
+        : { questionId, content, type: 'TEXT' },
       traceId,
     );
 

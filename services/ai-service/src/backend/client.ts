@@ -233,7 +233,13 @@ export class BackendClient {
 
   submitAnswer(
     interviewId: string,
-    dto: { questionId: string; content: string },
+    dto: {
+      questionId: string;
+      content: string;
+      /** TRANSCRIPT for a confirmed speech transcript; the backend defaults to TEXT. */
+      type?: 'TEXT' | 'TRANSCRIPT';
+      metadata?: Record<string, unknown>;
+    },
     traceId?: string,
   ) {
     return this.request<{

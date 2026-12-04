@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import express, { type Request, type Response, type Router } from 'express';
-import type { InterviewerAgent } from './agent.js';
+import type { InterviewerAgent, SpokenAnswer } from './agent.js';
 import { mountSpeechRoutes, type SpeechRouteDeps } from '../../speech/http.js';
 
 /**
@@ -31,6 +31,25 @@ type StreamEvent =
   | { type: 'delta'; text: string }
   | { type: 'done'; result: unknown }
   | { type: 'error'; message: string };
+
+/**
+ * Reads the voice marker on a chat turn: `{ mode: "voice", voice: { durationMs,
+ * provider } }`. Anything else is a typed answer. The values only label the
+ * answer for review, so they are bounded rather than trusted.
+ */
+export function readSpokenAnswer(body: unknown): SpokenAnswer | undefined {
+  const b = body as { mode?: unknown; voice?: { durationMs?: unknown; provider?: unknown } } | undefined;
+  if (b?.mode !== 'voice') return undefined;
+  const d = b.voice?.durationMs;
+  const p = b.voice?.provider;
+  return {
+    durationMs:
+      typeof d === 'number' && Number.isFinite(d) && d >= 0 && d <= 60 * 60 * 1000
+        ? Math.round(d)
+        : null,
+    provider: typeof p === 'string' && /^[a-z0-9._-]{1,40}$/i.test(p) ? p : null,
+  };
+}
 
 export function createInterviewRouter(
   agent: InterviewerAgent,
@@ -142,6 +161,7 @@ export function createInterviewRouter(
         interviewId,
         content.trim(),
         randomUUID(),
+        readSpokenAnswer(req.body),
       );
       res.json({ ok: true, traceId: randomUUID(), result });
     } catch (error) {
@@ -195,6 +215,7 @@ export function createInterviewRouter(
         interviewId,
         content.trim(),
         randomUUID(),
+        readSpokenAnswer(req.body),
       );
       send({ type: 'delta', text: result.reply });
       send({ type: 'done', result });
