@@ -58,8 +58,8 @@ All eight open bugs (#24–#31) were fixed, each in its own commit, and checked 
 
 1. **Voice interviews — day 4**: limits (3 min / 10 MB per answer), per-interview rate limits, spend
    logging, an accessibility pass on the voice screens, pricing copy, and Postman cases for the voice
-   routes. Days 1–3 are done; the parts of day 3's "done when" that need a real microphone and
-   Firefox/Safari are still open. Schedule: [voice-interviews-plan.md](voice-interviews-plan.md).
+   routes. Days 1–3 are done and the real-microphone check passed on Chrome; Firefox and Safari
+   are still open. Schedule: [voice-interviews-plan.md](voice-interviews-plan.md).
 2. Gaps listed in [walkthrough.md](walkthrough.md) §7 (per-organization settings, file storage, faster image builds).
 3. Optional: give the three reserved statuses behaviour (`ARCHIVED` for superseded pipeline versions,
    `ABANDONED` for timed-out interviews, `SKIPPED` for skipped stages), or drop them with a migration.
