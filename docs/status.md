@@ -18,7 +18,7 @@ what is done, what is open, and the decisions already made, so no chat history i
   with provider and duration; recruiters see "Spoken" in review. Per-interview rate limits, a 3-minute
   cap, spend logged as `speech.usage` audit events, 0 axe violations on every voice state, and typing
   always works (verified with the mic denied). Verified with a real microphone on Chrome; **Firefox and
-  Safari are untested.** Details in [voice-interviews-plan.md](voice-interviews-plan.md).
+  Safari are untested and Lighthouse wasn't run** (see [Checks still to run](#checks-still-to-run)). Details in [voice-interviews-plan.md](voice-interviews-plan.md).
 - **Docs written:** [api.md](api.md), [architecture.md](architecture.md), [database.md](database.md),
   [walkthrough.md](walkthrough.md), [voice-interviews-plan.md](voice-interviews-plan.md).
   [master-note.md](master-note.md) is historical design intent; §73's "remaining work" is built.
@@ -54,13 +54,52 @@ All eight open bugs (#24–#31) were fixed, each in its own commit, and checked 
 
 ## Next work, in suggested order
 
-1. **Test voice on Firefox and Safari** (desktop and phone). Safari records `audio/mp4`, which the
-   routes accept, but nobody has tried it.
+1. **Finish the two voice checks that couldn't run on the first PC.** Steps in
+   [Checks still to run](#checks-still-to-run) below.
 2. Gaps listed in [walkthrough.md](walkthrough.md) §7 (per-organization settings, file storage, faster image builds).
 3. Optional: give the three reserved statuses behaviour (`ARCHIVED` for superseded pipeline versions,
    `ABANDONED` for timed-out interviews, `SKIPPED` for skipped stages), or drop them with a migration.
 
 No product questions are open.
+
+## Checks still to run
+
+Two checks from voice Day 4 could not run on the first PC (2026-12-04). Run them on the other PC and
+record the result here and in [voice-interviews-plan.md](voice-interviews-plan.md).
+
+### 1. Voice on Firefox and Safari (not yet tested)
+
+Only Chrome with a real microphone has been tested. Safari records `audio/mp4` instead of
+`audio/webm`; the transcribe route accepts it, but no real Safari recording has gone through.
+Firefox is untested too.
+
+For each of Firefox desktop, Safari on macOS and Safari on iPhone, start a fresh candidate invite and:
+
+- [ ] The voice consent checkbox and "Start interview" work.
+- [ ] "Listen" reads the question aloud.
+- [ ] Recording asks for the mic, the timer runs, and stopping puts the transcript in the answer box.
+- [ ] Sending stores the answer as spoken: "Spoken" shows in the dashboard review, and the API
+      returns `type: TRANSCRIPT` with `metadata.durationMs` and `metadata.provider`.
+- [ ] The warning shows at 2:30 and recording stops by itself at 3:00.
+- [ ] With the mic blocked in the browser's site settings, the blocked message shows and the interview
+      can be finished by typing.
+
+Safari needs HTTPS or `localhost` for the microphone. To test from an iPhone, open the portal through
+an HTTPS tunnel, or use the Safari simulator on a Mac.
+
+### 2. Lighthouse accessibility audit (not yet run)
+
+On the first PC, Lighthouse could not be downloaded, and the browser tool's Chrome was held by another
+session. axe-core 4.13 (the engine Lighthouse's accessibility score uses) was run instead: **0 violations**
+on all five voice states (consent, question, recording, transcript ready, mic blocked) at 1280 px
+and 390 px. Lighthouse itself should still be run once.
+
+- [ ] In Chrome DevTools > Lighthouse, run Accessibility (and Best practices) on the candidate
+      interview page in the question state and the transcript-ready state, desktop and mobile.
+- [ ] Target: Accessibility 100. Fix anything below that and note the scores here.
+
+Or from the command line, with the portal running:
+`npx lighthouse http://localhost:3003/interview/<token> --only-categories=accessibility,best-practices --view`
 
 ## Running it on a new machine
 

@@ -1,6 +1,6 @@
 # Voice interviews: plan
 
-_Status (2026-12-04): **all 4 days done**; Firefox and Safari not yet tested._ Voice interviews ship in the
+_Status (2026-12-04): **all 4 days done**; Firefox and Safari not yet tested, Lighthouse not yet run (checklist in [status.md](status.md#checks-still-to-run))._ Voice interviews ship in the
 **Screening + Voice** plan. This document is the plan they were built from, with what each day delivered.
 
 ## What we're building
@@ -207,7 +207,7 @@ transcribe route wasn't added; the runner covers it.
 | 1 | ✅ **done** — speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
 | 2 | ✅ **done** — backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
 | 3 | ✅ **done; verified with a real microphone on Chrome** — portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) — Chrome desktop verified 2026-12-04; Firefox and Safari still open |
-| 4 | ✅ **done** — hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
+| 4 | ✅ **done** — hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens (not yet run; axe shows 0 violations; steps in [status.md](status.md#checks-still-to-run)); interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
 
 ## Risks
 
