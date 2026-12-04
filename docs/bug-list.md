@@ -1,8 +1,9 @@
 # Bug list
 
-_As of 2026-12-02._ Bugs found while bringing the stack up, during the 4-day frontend redesign, while
-writing the API, architecture and database docs, and on the second-machine re-check. **None are open**
-and **31 are fixed**. Each fixed entry names the commit that fixed it.
+_As of 2026-12-04._ Bugs found while bringing the stack up, during the 4-day frontend redesign, while
+writing the API, architecture and database docs, on the second-machine re-check, and while testing voice
+with a real microphone. **None are open** and **33 are fixed**. Each fixed entry names the commit that
+fixed it.
 
 Severity: **High** blocks running, building or using a core flow, or breaks a stated guarantee · **Medium** wrong behaviour with a workaround · **Low** cosmetic, tooling or docs.
 
@@ -51,6 +52,9 @@ None. Two things are deliberately left as they are:
 | 29 | Low | Auth | Two `CandidateTokenGuard`s with different rules. | The Bearer one guarded only the removed routes; deleted. One guard remains. | `f208818` |
 | 30 | Low | Code health | Unused or unchecked permissions, statuses and a model. | `organization:manage` / `members:manage` dropped (Better Auth enforces those); `jobs:close` + `CLOSED` wired up as "Close job"; MCQ answers stored as `OPTION`; `ConversationSession` dropped. Three reserved statuses kept (see above). | `7400034`, `1b87b01`, `c728245`, `36a653d` |
 | 31 | Medium | Backend tooling | `pnpm --filter backend test:e2e` failed 6/6 with 403 before any assertion: it seeded through a session-guarded route. | Seeds through `InterviewsService`; 6/6 pass. | `d457487` |
+
+| 32 | Medium | Voice | With a real microphone every spoken answer was stored as `TEXT`: the portal posted only the text, the chat route dropped the rest, and the interviewer agent submitted `{ questionId, content }` — so the backend's `TRANSCRIPT` + provenance support was never reached, review never showed "Spoken", and no `answer.transcribed` event was written. | The whole voice review story was silently inert; only the transcript itself arrived. | Mark a recorded draft with its duration and provider in the portal (cleared if the box is emptied), read and bound it in the chat routes, and submit `TRANSCRIPT` from the agent. `18df874` |
+| 33 | Low | Scoring | The evaluation prompt never said an answer was a speech transcript, so filler words and disfluencies could be scored against the candidate. | Voice answers could be marked down for how they were spoken rather than what they said. | Add the "this answer is a speech transcript" instruction to the prompt when the answer type is `TRANSCRIPT`, with a test. `be9bbfc` |
 
 ## How to verify
 

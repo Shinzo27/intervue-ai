@@ -9,7 +9,7 @@ what is done, what is open, and the decisions already made, so no chat history i
 - **Frontend redesign: done.** All 4 days of [frontend-redesign-plan.md](frontend-redesign-plan.md)
   are complete and verified (design system in `packages/ui`, dashboard, candidate portal,
   marketing, accessibility and performance passes). Usage guide: [frontend.md](frontend.md).
-- **Bugs: 31 fixed, none open.** Details and fixing commits in [bug-list.md](bug-list.md).
+- **Bugs: 33 fixed, none open.** Details and fixing commits in [bug-list.md](bug-list.md).
 - **Checks last run green (2026-12-04):** backend lint 0 problems; backend unit tests 18 suites /
   110 tests; backend e2e 6/6; ai-service tests 119; API runner 61/61 (includes the voice routes);
   dashboard, portal, marketing and `@repo/ui` lint clean.
@@ -149,6 +149,13 @@ Machine-specific notes:
   this is for API testing only.
 - On macOS only `python3` exists (there is no `python` on a clean PATH), which is what the run recipes
   above use.
+- **Backend e2e needs Redis on `localhost:6379`**, and the compose stack deliberately doesn't publish it:
+  with no host Redis the interview-completion queue hangs and the happy-path test dies at its 120 s
+  timeout with BullMQ `ECONNREFUSED` noise. Start any Redis on 6379 (`docker run -d -p 6379:6379
+  redis:7-alpine`) or `pnpm dev:infra`, and check `nc -z localhost 6379` before blaming the suite.
+- The Docker containers can lag the working tree: they run the image built at the last `--build`, so a
+  green `pnpm --filter backend test` and a stale container can disagree. `docker compose -f
+  infra/compose/docker-compose.yml up -d --build backend ai-service` before testing the API by hand.
 
 ## Migrations
 
