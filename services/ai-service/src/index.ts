@@ -52,6 +52,21 @@ async function bootstrap(): Promise<void> {
         ...speech,
         getInterviewStatus: async (interviewId) =>
           (await client.getInterviewState(interviewId)).interview.status,
+        // Spend per interview, like token usage on evaluations. The offline
+        // fake costs nothing, so it is not logged.
+        recordUsage: async (interviewId, usage) => {
+          if (usage.provider === 'fake') return;
+          const state = await client.getInterviewState(interviewId);
+          await client.createAuditEvent({
+            organizationId: state.application.organizationId,
+            actorType: 'SYSTEM',
+            actorId: 'ai-service',
+            action: 'speech.usage',
+            entityType: 'InterviewSession',
+            entityId: interviewId,
+            metadata: usage,
+          });
+        },
       }),
     );
     console.error(`[mcp] tools registered: ${registry.list().map((t) => t.name).join(', ')}`);

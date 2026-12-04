@@ -167,6 +167,11 @@ export function MicCheck({
 
 type RecordState = "idle" | "recording" | "transcribing";
 
+/** Matches the ai-service cap (MAX_ANSWER_MS): recording stops on its own here. */
+const MAX_ANSWER_SECONDS = 180;
+/** From here the timer warns that the limit is close. */
+const WARN_AT_SECONDS = 150;
+
 /** Where a transcript came from, so the answer can be stored as spoken. */
 export interface SpokenInfo {
   durationMs: number | null;
@@ -289,7 +294,13 @@ export function RecordButton({
     return () => window.removeEventListener("keydown", onKey);
   }, [disabled, start, state, stop]);
 
+  // Stop at the limit rather than let the server refuse a long recording.
+  useEffect(() => {
+    if (state === "recording" && seconds >= MAX_ANSWER_SECONDS) stop();
+  }, [seconds, state, stop]);
+
   const mmss = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const nearLimit = state === "recording" && seconds >= WARN_AT_SECONDS;
 
   return (
     <div className="space-y-2">
@@ -311,7 +322,9 @@ export function RecordButton({
           </Button>
         )}
         <span className="text-xs text-subtle-fg">
-          {state === "recording"
+          {nearLimit
+            ? `Recording stops at 3:00 — ${MAX_ANSWER_SECONDS - seconds}s left`
+            : state === "recording"
             ? "Recording — press Space or Stop when you're done"
             : state === "transcribing"
               ? "Turning your answer into text"

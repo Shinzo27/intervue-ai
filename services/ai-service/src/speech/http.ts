@@ -22,11 +22,79 @@ import {
 /** The statuses the backend reports for an interview. */
 export type InterviewStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED' | string;
 
+/** One provider call, for spend tracking. Never the audio or the text itself. */
+export interface SpeechUsage {
+  kind: 'transcribe' | 'speak';
+  provider: string;
+  model: string;
+  /** transcribe: bytes uploaded and the audio length when the provider reports it. */
+  bytes?: number;
+  durationMs?: number | null;
+  /** speak: characters synthesised (TTS is billed per character). */
+  characters?: number;
+}
+
+export interface SpeechLimits {
+  /** Transcriptions per interview per window (re-records count). */
+  transcribePerWindow: number;
+  /** Read-alouds per interview per window (replays count). */
+  speakPerWindow: number;
+  windowMs: number;
+}
+
+export const DEFAULT_SPEECH_LIMITS: SpeechLimits = {
+  transcribePerWindow: 30,
+  speakPerWindow: 60,
+  windowMs: 10 * 60 * 1000,
+};
+
+/** The plan's per-answer cap; the portal stops recording here. */
+export const MAX_ANSWER_MS = 3 * 60 * 1000;
+/** Slack for encoder padding and the portal's stop arriving a moment late. */
+const ANSWER_GRACE_MS = 5_000;
+
 export interface SpeechRouteDeps {
   stt: SpeechProvider;
   tts: SpeechProvider;
   /** Resolves the interview's status; reject with `{ status: 404 }` when unknown. */
   getInterviewStatus: (interviewId: string) => Promise<InterviewStatus>;
+  /**
+   * Called after every successful provider call so spend is tracked per
+   * interview. Fire-and-forget: a failure here never fails the candidate's
+   * request.
+   */
+  recordUsage?: (interviewId: string, usage: SpeechUsage) => Promise<void> | void;
+  limits?: Partial<SpeechLimits>;
+  /** Clock for the rate limiter; tests pass a fake one. */
+  now?: () => number;
+}
+
+/**
+ * Sliding-window counter per key. In memory, so each ai-service instance
+ * counts on its own: with N replicas a candidate can make up to N times the
+ * limit. Enough to stop a runaway client or a stuck replay loop; a shared
+ * store (Redis) is the upgrade if the service is ever scaled out.
+ */
+export class WindowLimiter {
+  private readonly hits = new Map<string, number[]>();
+
+  take(key: string, max: number, windowMs: number, now: number): { ok: true } | { ok: false; retryAfterMs: number } {
+    const recent = (this.hits.get(key) ?? []).filter((t) => now - t < windowMs);
+    if (recent.length >= max) {
+      this.hits.set(key, recent);
+      return { ok: false, retryAfterMs: windowMs - (now - recent[0]!) };
+    }
+    recent.push(now);
+    this.hits.set(key, recent);
+    if (this.hits.size > 10_000) this.prune(windowMs, now);
+    return { ok: true };
+  }
+
+  private prune(windowMs: number, now: number) {
+    for (const [key, times] of this.hits) {
+      if (times.every((t) => now - t >= windowMs)) this.hits.delete(key);
+    }
+  }
 }
 
 /** The portal caps a single answer at 2000 characters; the dashboard renders the same cut. */
@@ -74,6 +142,44 @@ function errorResponse(res: Response, error: unknown, fallback = 'Could not proc
 }
 
 export function mountSpeechRoutes(router: Router, deps: SpeechRouteDeps): void {
+  const limits = { ...DEFAULT_SPEECH_LIMITS, ...deps.limits };
+  const now = deps.now ?? Date.now;
+  const limiter = new WindowLimiter();
+
+  /** Runs before the upload is read, so a client over its limit costs nothing. */
+  const rateLimit =
+    (kind: 'transcribe' | 'speak') => (req: Request, res: Response, next: () => void) => {
+      const interviewId = asArrayValue(req.params.id);
+      const max = kind === 'transcribe' ? limits.transcribePerWindow : limits.speakPerWindow;
+      const verdict = limiter.take(`${kind}:${interviewId}`, max, limits.windowMs, now());
+      if (!verdict.ok) {
+        res.setHeader('Retry-After', String(Math.ceil(verdict.retryAfterMs / 1000)));
+        res.status(429).json({
+          ok: false,
+          error: {
+            message:
+              kind === 'transcribe'
+                ? 'Too many recordings for this interview in a short time. Wait a moment, or type your answer.'
+                : 'Too many read-alouds for this interview in a short time. The question is on screen as text.',
+          },
+        });
+        return;
+      }
+      next();
+    };
+
+  function record(interviewId: string, usage: SpeechUsage) {
+    if (!deps.recordUsage) return;
+    Promise.resolve()
+      .then(() => deps.recordUsage!(interviewId, usage))
+      .catch((error: unknown) => {
+        console.error(
+          `[speech] could not record usage for ${interviewId}:`,
+          error instanceof Error ? error.message : error,
+        );
+      });
+  }
+
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_AUDIO_BYTES, files: 1, fields: 4 },
@@ -133,6 +239,7 @@ export function mountSpeechRoutes(router: Router, deps: SpeechRouteDeps): void {
    */
   router.post(
     '/interviews/:id/transcribe',
+    rateLimit('transcribe'),
     withUpload,
     async (req: Request, res: Response) => {
       const interviewId = asArrayValue(req.params.id);
@@ -154,6 +261,21 @@ export function mountSpeechRoutes(router: Router, deps: SpeechRouteDeps): void {
 
       try {
         const result = await deps.stt.transcribe({ data: file.buffer, mime: file.mimetype });
+        // The provider was paid for this call whatever happens next.
+        record(interviewId, {
+          kind: 'transcribe',
+          provider: result.provider,
+          model: result.model,
+          bytes: file.size,
+          durationMs: result.durationMs,
+        });
+        if (result.durationMs !== null && result.durationMs > MAX_ANSWER_MS + ANSWER_GRACE_MS) {
+          res.status(413).json({
+            ok: false,
+            error: { message: 'Answers are limited to 3 minutes. Record a shorter answer, or type it.' },
+          });
+          return;
+        }
         res.json({
           ok: true,
           transcript: {
@@ -178,7 +300,7 @@ export function mountSpeechRoutes(router: Router, deps: SpeechRouteDeps): void {
    * portal plays this and keeps the text on screen as captions, so a failed
    * synthesis degrades to the existing text-only interview.
    */
-  router.post('/interviews/:id/speak', async (req: Request, res: Response) => {
+  router.post('/interviews/:id/speak', rateLimit('speak'), async (req: Request, res: Response) => {
     const interviewId = asArrayValue(req.params.id);
     if (!interviewId) {
       res.status(400).json({ ok: false, error: { message: 'interviewId is required' } });
@@ -204,6 +326,12 @@ export function mountSpeechRoutes(router: Router, deps: SpeechRouteDeps): void {
       const result = await deps.tts.synthesize({
         text,
         voice: typeof req.body?.voice === 'string' ? req.body.voice : undefined,
+      });
+      record(interviewId, {
+        kind: 'speak',
+        provider: result.provider,
+        model: result.model,
+        characters: text.length,
       });
       res.status(200);
       res.setHeader('Content-Type', result.mime);
