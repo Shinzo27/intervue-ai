@@ -83,7 +83,11 @@ export function buildEvaluationPrompt(req: EvaluationRequest): string {
   const typeLine =
     req.questionType === 'MCQ'
       ? 'The answer should restate/justify the chosen option(s).'
-      : 'The answer is free text.';
+      : req.answerType === 'TRANSCRIPT'
+        ? 'The answer is a transcript of the candidate speaking, which they confirmed before sending. ' +
+          'Judge the content, not the delivery: do not penalise filler words, repetition, self-corrections, ' +
+          'missing punctuation or likely transcription errors in words the context makes clear.'
+        : 'The answer is free text.';
 
   return `You are a strict, fair interview answer evaluator.
 
