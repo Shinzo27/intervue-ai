@@ -205,8 +205,8 @@ candidate portal reaches the interviewer routes through its own same-origin prox
 | POST | `/interviews/access/:token/voice-consent` | Token in path | Records that the candidate agreed to transcription; idempotent, `409` unless the interview is `IN_PROGRESS`. Writes `interview.voice_consent_given` with `audioStored: false`. |
 | POST | `/api/interview/:id/voice/transcribe` | Portal proxy → the ai-service route below; multipart `audio`. |
 | POST | `/api/interview/:id/voice/speak` | Portal proxy → the ai-service route below; answers with the audio bytes. |
-| POST | `/interviews/:id/transcribe` | `X-Interview-Token` | Voice answer: `multipart/form-data` field `audio` (webm, ogg, mp4/m4a, mp3, wav; 10 MB cap) → `{ ok, transcript: { text, durationMs, provider, model, mime, bytes } }`. `409` unless the interview is `IN_PROGRESS`, `413` too large, `415` not audio. Nothing is stored. |
-| POST | `/interviews/:id/speak` | `X-Interview-Token` | Voice question: `{ text (≤2000 chars), voice? }` → audio bytes (`Content-Type`, `Content-Length`, `X-Speech-Provider`); `409` unless in progress, `501` when the configured provider cannot speak, `429` passes through. |
+| POST | `/interviews/:id/transcribe` | `X-Interview-Token` | Voice answer: `multipart/form-data` field `audio` (webm, ogg, mp4/m4a, mp3, wav; 10 MB cap) → `{ ok, transcript: { text, durationMs, provider, model, mime, bytes } }`. `409` unless the interview is `IN_PROGRESS`, `413` too large or longer than 3 minutes, `415` not audio, `429` after 30 transcriptions per interview in 10 minutes (`Retry-After`). Nothing is stored. |
+| POST | `/interviews/:id/speak` | `X-Interview-Token` | Voice question: `{ text (≤2000 chars), voice? }` → audio bytes (`Content-Type`, `Content-Length`, `X-Speech-Provider`); `409` unless in progress, `501` when the configured provider cannot speak, `429` after 60 read-alouds per interview in 10 minutes (`Retry-After`) or when the provider rate-limits. |
 | POST | `/mcp` | `Bearer <MCP_HTTP_TOKEN>` (open if unset) | MCP Streamable HTTP endpoint, stateless. 12 tools; see [ai.md](ai.md). |
 | GET | `/mcp` | `Bearer <MCP_HTTP_TOKEN>` | Returns 405 (stateless mode). |
 
@@ -216,6 +216,11 @@ in `X-Interview-Token` instead. `transcribe` and `speak` are voice-interview rou
 `fake` they work offline — a deterministic transcript and a real 16 kHz mono WAV. The ai-service resolves it through
 `POST /api/internal/candidate/validate`: no token or an unknown or expired one is 401, a token for a
 different interview is 403, and the interview id in the path grants nothing on its own.
+
+Each paid speech call writes a `speech.usage` audit event on the interview (`actorType: SYSTEM`,
+`entityType: InterviewSession`) with the provider, model and bytes and duration (transcribe) or
+characters (speak), never the audio or the text. The offline `fake` provider is not logged. The rate
+limits are counted in memory per ai-service instance.
 
 ## Postman
 

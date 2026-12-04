@@ -10,17 +10,15 @@ what is done, what is open, and the decisions already made, so no chat history i
   are complete and verified (design system in `packages/ui`, dashboard, candidate portal,
   marketing, accessibility and performance passes). Usage guide: [frontend.md](frontend.md).
 - **Bugs: 31 fixed, none open.** Details and fixing commits in [bug-list.md](bug-list.md).
-- **Checks last run green (2026-12-02):** backend lint 0 problems; backend unit tests 17 suites /
-  103 tests; backend e2e 6/6; ai-service tests 77; Postman API collection 56/56; interviewer e2e
-  script all pass; dashboard, portal, marketing and `@repo/ui` lint clean.
-- **Voice interviews: days 1–3 of 4 done** (2026-12-03). Speech providers and transcribe/speak routes in
-  `services/ai-service/src/speech/`; `InterviewMode` (migration 14), transcript answers, consent and
-  transcription audit events, the dashboard job form + "Spoken" badge, and the candidate-portal voice UI
-  (mic check with consent and a live level, record → transcribe → confirm, question read aloud, typing
-  always available). **Day 4 — hardening — is next.** The real-microphone check passed on Chrome
-  (2026-12-04) after fixing spoken answers being stored as typed; Firefox and Safari are still
-  unverified. Details in
-  [voice-interviews-plan.md](voice-interviews-plan.md).
+- **Checks last run green (2026-12-04):** backend lint 0 problems; backend unit tests 18 suites /
+  110 tests; backend e2e 6/6; ai-service tests 119; API runner 61/61 (includes the voice routes);
+  dashboard, portal, marketing and `@repo/ui` lint clean.
+- **Voice interviews: done** (all 4 days, 2026-12-04). Candidates can answer by voice: the question is
+  read aloud, the answer is recorded, transcribed, checked by the candidate and stored as a `TRANSCRIPT`
+  with provider and duration; recruiters see "Spoken" in review. Per-interview rate limits, a 3-minute
+  cap, spend logged as `speech.usage` audit events, 0 axe violations on every voice state, and typing
+  always works (verified with the mic denied). Verified with a real microphone on Chrome; **Firefox and
+  Safari are untested.** Details in [voice-interviews-plan.md](voice-interviews-plan.md).
 - **Docs written:** [api.md](api.md), [architecture.md](architecture.md), [database.md](database.md),
   [walkthrough.md](walkthrough.md), [voice-interviews-plan.md](voice-interviews-plan.md).
   [master-note.md](master-note.md) is historical design intent; §73's "remaining work" is built.
@@ -51,15 +49,13 @@ All eight open bugs (#24–#31) were fixed, each in its own commit, and checked 
 | Can recruiters open the application review screen? | Yes. Every role can read it (`interview:review`). | `services/backend/src/config/role-permission.ts`, `apps/hr-dashboard/src/lib/roles.ts` |
 | Can recruiters record the first decision? | Yes (decided 2026-12-02). Every role holds `interview:evaluate`; replacing a decision needs `decision:override` (owner, admin, recruiter). | same files |
 | Product name | Keep **Intervue AI**. | — |
-| Voice interviews | Will be built. Plan written; marked "Coming soon" on pricing. | [voice-interviews-plan.md](voice-interviews-plan.md) |
+| Voice interviews | Built (turn-based, transcripts only, typing always available); on the pricing page without "Coming soon". | [voice-interviews-plan.md](voice-interviews-plan.md) |
 | Dashboard on phones | Not a full mobile app, but every screen must fit and look good at 375–390 px. | [frontend.md](frontend.md) |
 
 ## Next work, in suggested order
 
-1. **Voice interviews — day 4**: limits (3 min / 10 MB per answer), per-interview rate limits, spend
-   logging, an accessibility pass on the voice screens, pricing copy, and Postman cases for the voice
-   routes. Days 1–3 are done and the real-microphone check passed on Chrome; Firefox and Safari
-   are still open. Schedule: [voice-interviews-plan.md](voice-interviews-plan.md).
+1. **Test voice on Firefox and Safari** (desktop and phone). Safari records `audio/mp4`, which the
+   routes accept, but nobody has tried it.
 2. Gaps listed in [walkthrough.md](walkthrough.md) §7 (per-organization settings, file storage, faster image builds).
 3. Optional: give the three reserved statuses behaviour (`ARCHIVED` for superseded pipeline versions,
    `ABANDONED` for timed-out interviews, `SKIPPED` for skipped stages), or drop them with a migration.

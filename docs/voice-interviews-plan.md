@@ -1,7 +1,7 @@
 # Voice interviews: plan
 
-_Status (2026-12-03): **days 1–3 done**, day 4 (hardening) open._ The marketing pricing page sells a **Screening +
-Voice** plan with "voice-based interviews". The product doesn't have them yet. This plan adds them.
+_Status (2026-12-04): **all 4 days done**; Firefox and Safari not yet tested._ Voice interviews ship in the
+**Screening + Voice** plan. This document is the plan they were built from, with what each day delivered.
 
 ## What we're building
 
@@ -176,6 +176,30 @@ prompt (day 1, item 3) had not landed either; added in `be9bbfc`.
 **Still unverified:** Firefox and Safari (desktop and phone). Firefox is installed on this machine but
 needs a separate automation path; Safari needs macOS or iOS.
 
+## Day 4 — done (2026-12-04)
+
+- **Limits** (`services/ai-service/src/speech/http.ts`): per-interview sliding windows, 30 transcriptions
+  and 60 read-alouds per 10 minutes, answering `429` with `Retry-After` before the upload is read. A
+  transcript over 3 minutes (plus 5 s grace) is `413`; the portal stops recording at 3:00 and warns from
+  2:30. The limiter is in memory per instance; Redis is the upgrade if the ai-service is scaled out.
+- **Spend:** every paid provider call writes a `speech.usage` audit event on the interview (provider,
+  model, bytes and duration, or characters). Fire-and-forget; the `fake` provider is not logged.
+- **Accessibility:** axe-core 4.13 (the engine behind Lighthouse's accessibility audit) on every voice
+  state — intro and mic check, level meter, chat with voice controls, recording, transcript in the
+  composer — at 1280 px and 390 px: **0 violations**, after giving the chat an `h1` and the answer area a
+  landmark. Lighthouse itself wasn't run: the browser tool was held by another session, and downloading
+  the Lighthouse CLI was not allowed.
+- **Mic denied:** with no microphone access, "Turn on microphone" shows the blocked message, "Type
+  instead" hides the record button, and the interview completes with three `TEXT` answers.
+- **API runner:** `run_collection.py` covers voice consent, speak (audio back), transcribe, no token
+  (401) and a non-audio file (415): **61/61**.
+- **Pricing:** "Coming soon" removed; the Screening + Voice copy says what ships.
+- **Fixes found on the way:** spoken answers stored as `TEXT` (`18df874`) and the missing transcript
+  scoring instruction (`be9bbfc`), both from the real-microphone check.
+
+Not verified: Firefox and Safari, desktop and phone. A Postman-app request for the multipart
+transcribe route wasn't added; the runner covers it.
+
 ## Schedule (4 days)
 
 | Day | Goal | Done when |
@@ -183,7 +207,7 @@ needs a separate automation path; Safari needs macOS or iOS.
 | 1 | ✅ **done** — speech providers in ai-service, transcribe/speak routes, fake provider, tests | A webm file posted to `/transcribe` returns text; `/speak` returns playable audio; tests green |
 | 2 | ✅ **done** — backend: `interviewMode`, TRANSCRIPT answers, audit events, migration; dashboard job form + review badges | A job set to Voice exposes it to the portal; a TRANSCRIPT answer scores and shows "Spoken" in review |
 | 3 | ✅ **done; verified with a real microphone on Chrome** — portal voice UI: mic check, record/confirm loop, playback, all fallbacks | A full interview completes by voice on Chrome, Firefox and Safari (desktop and phone) — Chrome desktop verified 2026-12-04; Firefox and Safari still open |
-| 4 | Hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
+| 4 | ✅ **done** — hardening and launch: limits, rate limiting, cost logging, accessibility pass, docs, pricing copy, Postman collection | Lighthouse a11y 100 on the voice screens; interview completes with the mic denied (typed fallback); `run_collection.py` green with the new voice routes |
 
 ## Risks
 

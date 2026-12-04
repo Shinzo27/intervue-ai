@@ -55,10 +55,10 @@ None. Two things are deliberately left as they are:
 ## How to verify
 
 - Stack: `docker compose -f infra/compose/docker-compose.yml up --build`, then
-  `python3 infra/postman/run_collection.py` (56/56 on 2026-12-02) and
+  `python3 infra/postman/run_collection.py` (61/61 on 2026-12-04) and
   `python3 services/ai-service/scripts/test_interviewer.py` (all pass). If port 3000 is taken, publish
   the backend elsewhere and set `INTERVUE_API_URL`; see [status.md](status.md).
-- Backend: `pnpm --filter backend lint` (0 problems), `pnpm --filter backend test` (17 suites, 103
+- Backend: `pnpm --filter backend lint` (0 problems), `pnpm --filter backend test` (18 suites, 110
   tests), `pnpm --filter backend test:e2e` (6/6; needs Postgres and Redis reachable).
-- AI service: `pnpm --filter ai-service test` (77 tests).
+- AI service: `pnpm --filter ai-service test` (119 tests).
 - Frontend lint: `pnpm --filter hr-dashboard lint`, `candidate-portal`, `marketing`, `@repo/ui`. All pass with 0 problems.
