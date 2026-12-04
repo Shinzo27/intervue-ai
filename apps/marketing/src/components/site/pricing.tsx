@@ -11,7 +11,8 @@ import { Section, SectionHeading } from "./section";
 
 type Feature = string | { label: string; soon: boolean };
 
-// Voice interviews are planned (docs/voice-interviews-plan.md); keep "Coming soon" until they ship.
+// `soon: true` marks a feature that hasn't shipped. Voice copy must match docs/voice-interviews-plan.md:
+// turn-based, transcripts only (no audio kept), and typing always available.
 const PLANS: {
   name: string;
   description: string;
@@ -36,13 +37,15 @@ const PLANS: {
   },
   {
     name: "Screening + Voice",
-    description: "Everything in Screening, plus voice interviews where candidates answer out loud.",
+    description:
+      "Everything in Screening, plus voice interviews: candidates answer out loud, check the transcript, and can always type instead.",
     monthly: 99,
     annual: 79,
     recommended: true,
     features: [
       "Everything in Screening",
-      { label: "Voice interviews", soon: true },
+      "Turn-based voice interviews",
+      "Questions read aloud",
       "Conversation transcripts",
       "Two-model scoring",
       "Priority support",
