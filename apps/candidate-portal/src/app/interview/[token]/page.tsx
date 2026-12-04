@@ -332,7 +332,12 @@ export default function InterviewPage() {
             <Sparkles className="size-4" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{access?.job.title ?? "Interview"}</p>
+            {/* The intro has its own h1; in chat the job title is the page heading. */}
+            {phase === "intro" ? (
+              <p className="truncate text-sm font-semibold">{access?.job.title ?? "Interview"}</p>
+            ) : (
+              <h1 className="truncate text-sm font-semibold">{access?.job.title ?? "Interview"}</h1>
+            )}
             {phase === "chat" && total > 0 && (
               <p className="tabular text-xs text-muted-fg">
                 Stage {Math.min((progress?.completedStages ?? 0) + 1, progress?.totalStages ?? 1)} of {progress?.totalStages} ·{" "}
@@ -434,7 +439,10 @@ export default function InterviewPage() {
           </main>
 
           {phase === "chat" && (
-            <div className="sticky bottom-0 z-20 border-t border-border bg-bg/95 backdrop-blur-sm">
+            <section
+              aria-label="Answer area"
+              className="sticky bottom-0 z-20 border-t border-border bg-bg/95 backdrop-blur-sm"
+            >
               <div className="mx-auto max-w-3xl space-y-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
                 {error && <Alert variant="danger" title={error} />}
                 {/* A refresh mid-interview lands in chat, not the intro: the mic
@@ -483,7 +491,7 @@ export default function InterviewPage() {
                 />
                 <p className="hidden text-center text-xs text-subtle-fg sm:block">Enter to send · Shift + Enter for a new line</p>
               </div>
-            </div>
+            </section>
           )}
         </>
       )}
