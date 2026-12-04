@@ -473,8 +473,7 @@ export class InterviewsService {
           // A multiple-choice answer is the chosen option. Otherwise the caller
           // says whether this was typed (TEXT) or a confirmed speech transcript
           // (TRANSCRIPT) — the voice flow must not be recorded as typing.
-          type:
-            question.type === 'MCQ' ? 'OPTION' : (dto.type ?? 'TEXT'),
+          type: question.type === 'MCQ' ? 'OPTION' : (dto.type ?? 'TEXT'),
           content: dto.content,
           metadata: (dto.metadata ?? undefined) as Prisma.InputJsonValue,
         },

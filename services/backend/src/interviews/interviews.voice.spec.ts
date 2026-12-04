@@ -17,7 +17,11 @@ describe('InterviewsService — voice', () => {
     interviewSession: { findFirst: jest.fn(), findUnique: jest.fn() },
     questionVersion: { findUnique: jest.fn(), findFirst: jest.fn() },
     answer: { findFirst: jest.fn(), create: jest.fn() },
-    application: { findFirst: jest.fn(), update: jest.fn(), findUnique: jest.fn() },
+    application: {
+      findFirst: jest.fn(),
+      update: jest.fn(),
+      findUnique: jest.fn(),
+    },
     auditLog: { findFirst: jest.fn(), create: jest.fn() },
     $transaction: jest.fn(),
   };
@@ -84,9 +88,14 @@ describe('InterviewsService — voice', () => {
       prisma.questionVersion.findUnique.mockResolvedValue(question);
       // Stops the progression at "next question in this stage", which keeps the
       // assertion focused on how the answer row was written.
-      prisma.questionVersion.findFirst.mockResolvedValue({ id: 'q2', order: 2 });
+      prisma.questionVersion.findFirst.mockResolvedValue({
+        id: 'q2',
+        order: 2,
+      });
       prisma.answer.findFirst.mockResolvedValue(null);
-      prisma.answer.create.mockImplementation(({ data }: { data: unknown }) => data);
+      prisma.answer.create.mockImplementation(
+        ({ data }: { data: unknown }) => data,
+      );
       prisma.application.update.mockResolvedValue({});
       prisma.interviewSession.findUnique.mockResolvedValue({
         id: 'int1',
@@ -107,7 +116,10 @@ describe('InterviewsService — voice', () => {
 
       expect(prisma.answer.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ type: 'TEXT', content: 'typed reply' }),
+          data: expect.objectContaining({
+            type: 'TEXT',
+            content: 'typed reply',
+          }),
         }),
       );
     });
